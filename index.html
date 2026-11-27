@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PCB Design Certification Practice Exam (300 Questions)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .safe-header {
+      padding-top: max(0.75rem, var(--safe-top));
+      padding-left: max(1rem, var(--safe-left));
+      padding-right: max(1rem, var(--safe-right));
+    }
+
+    .safe-footer {
+      padding-bottom: max(0.75rem, var(--safe-bottom));
+      padding-left: max(1rem, var(--safe-left));
+      padding-right: max(1rem, var(--safe-right));
+    }
+
+    /* Strict Desktop-Only Image Attachment Controls */
+    .desktop-only-control {
+      display: inline-flex;
+    }
+
+    @media (max-width: 768px), (pointer: coarse) {
+      .desktop-only-control {
+        display: none !important;
+      }
+    }
+
+    body.is-mobile-device .desktop-only-control {
+      display: none !important;
+    }
+
+    /* Smooth animations */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-card {
+      animation: fadeSlideIn 0.22s ease-out;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Sticky Top App Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs safe-header">
+    <div class="max-w-5xl mx-auto pb-3">
+      <!-- Top Row: Title + Live Score + Desktop Actions -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">
+              PCB Design Certification Exam
+            </h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 truncate">
+              International Competency Practice Bank • Auto-Shuffled
+            </p>
+          </div>
+        </div>
+
+        <!-- Score Pill & Quick Action Buttons -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div id="liveScorePill" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="scoreText">0 / 0</span>
+            <span id="percentText" class="hidden sm:inline text-slate-400 font-normal">(0%)</span>
+          </div>
+
+          <button
+            onclick="openNavigator()"
+            title="Question Map"
+            class="min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+            </svg>
+            <span class="hidden sm:inline">Map</span>
+          </button>
+
+          <button
+            onclick="reshuffleSession()"
+            title="Reshuffle Questions & Choices"
+            class="min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200 text-xs font-semibold transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden sm:inline">Reshuffle</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Second Row: Filter Tabs + View Mode Toggle + Desktop Backup Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Category Filter Pills -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl w-full sm:w-auto overflow-x-auto no-scrollbar">
+          <button
+            id="tab-all"
+            onclick="setFilterMode('all')"
+            class="flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-white text-indigo-700 shadow-xs"
+          >
+            All Questions <span id="count-all" class="ml-1 opacity-75">(300)</span>
+          </button>
+          <button
+            id="tab-text"
+            onclick="setFilterMode('text')"
+            class="flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900"
+          >
+            Text-Based Only <span id="count-text" class="ml-1 opacity-75">(0)</span>
+          </button>
+          <button
+            id="tab-image"
+            onclick="setFilterMode('image')"
+            class="flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900"
+          >
+            With Images Only <span id="count-image" class="ml-1 opacity-75">(0)</span>
+          </button>
+        </div>
+
+        <!-- Right Controls: View Toggle + Desktop JSON Backup -->
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+          <div class="flex items-center bg-slate-100 p-1 rounded-xl">
+            <button
+              id="view-single"
+              onclick="setViewMode('single')"
+              class="min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition"
+            >
+              Single Card
+            </button>
+            <button
+              id="view-list"
+              onclick="setViewMode('list')"
+              class="min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
+            >
+              Full List
+            </button>
+          </div>
+
+          <!-- Desktop-Only Image Library Export/Import -->
+          <div class="desktop-only-control items-center gap-1.5">
+            <button
+              onclick="exportImageBackup()"
+              class="min-h-[36px] px-2.5 py-1 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium transition flex items-center gap-1"
+              title="Download attached images as JSON backup"
+            >
+              <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Backup Images</span>
+            </button>
+            <label
+              class="min-h-[36px] px-2.5 py-1 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium transition flex items-center gap-1 cursor-pointer"
+              title="Restore attached images from JSON backup"
+            >
+              <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              <span>Restore</span>
+              <input type="file" accept=".json,application/json" onchange="importImageBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thin Progress Bar -->
+      <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2.5">
+        <div id="progressBar" class="h-full bg-indigo-600 transition-all duration-300 rounded-full" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toastBanner" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
+    <div id="toastMessage" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2"></div>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-28 sm:pb-12">
+    <!-- Completion Summary Banner / Screen (shown when all questions in filter are answered or requested) -->
+    <div id="summaryContainer" class="hidden mb-6"></div>
+
+    <!-- Active Question(s) Container -->
+    <div id="quizContainer" class="space-y-5"></div>
+  </main>
+
+  <!-- Sticky Bottom Bar for Single Card Mode (Mobile & Desktop) -->
+  <footer id="singleNavFooter" class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 safe-footer">
+    <div class="max-w-4xl mx-auto pt-2.5 flex items-center justify-between gap-3">
+      <button
+        id="prevBtn"
+        onclick="prevQuestion()"
+        class="min-h-[48px] px-4 sm:px-5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none active:scale-98 text-slate-800 font-semibold text-sm transition flex items-center justify-center gap-1.5"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Previous</span>
+      </button>
+
+      <div class="text-center">
+        <div id="footerCounter" class="text-xs sm:text-sm font-bold text-slate-800">1 / 300</div>
+        <div id="footerAnsweredStatus" class="text-[11px] text-slate-500">Tap an answer to check</div>
+      </div>
+
+      <button
+        id="nextBtn"
+        onclick="nextQuestion()"
+        class="min-h-[48px] px-5 sm:px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-98 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-1.5"
+      >
+        <span id="nextBtnLabel">Next</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Question Navigator Drawer / Modal -->
+  <div id="navigatorModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs" onclick="closeNavigator()"></div>
+    <div class="relative z-10 max-w-2xl mx-auto mt-10 sm:mt-16 mx-3 sm:mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col max-h-[82vh] overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Question Navigator</h2>
+          <p class="text-xs text-slate-500">Jump to any question in the current shuffled session</p>
+        </div>
+        <button onclick="closeNavigator()" class="min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-4 text-xs text-slate-600">
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-emerald-500 inline-block"></span> Correct</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-rose-500 inline-block"></span> Incorrect</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-indigo-600 inline-block"></span> Current</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-slate-200 inline-block"></span> Unanswered</span>
+      </div>
+      <div id="navigatorGrid" class="p-4 overflow-y-auto grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Hidden Reusable File Input for Desktop Image Attachment -->
+  <input type="file" id="desktopImageInput" accept="image/*" class="hidden" />
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. MOBILE DETECTION (Strict Desktop-Only Attachment Rule)
+     * ============================================================================
+     */
+    function detectMobileDevice() {
+      const ua = navigator.userAgent || navigator.vendor || window.opera || '';
+      const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+      const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+      const isSmallViewport = window.innerWidth <= 768;
+      const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      const isMobile = isMobileUA || isIPadOS || isSmallViewport || isCoarsePointer;
+      if (isMobile) {
+        document.body.classList.add('is-mobile-device');
+      } else {
+        document.body.classList.remove('is-mobile-device');
+      }
+      return isMobile;
+    }
+
+    detectMobileDevice();
+    window.addEventListener('resize', detectMobileDevice);
+
+    /**
+     * ============================================================================
+     * 2. COMPLETE 300-QUESTION BANK FROM Elex.pdf
+     * Format: [id, correctLetter, hasImage, questionText, [optA, optB, optC, optD]]
+     * ============================================================================
+     */
+    const RAW_QUESTIONS = [
+      [1, "C", true, "What element is this in the picture?", ["LED", "phototransistor", "optical coupler", "Laser diode"]],
+      [2, "B", true, "Where is the position of the first pin on the IC in the picture? (Positions A, B, C, D marked around IC)", ["A", "B", "C", "D"]],
+      [3, "C", true, "What element is this in the picture? (Transistor symbol with G, D, S terminals)", ["n-channel JFET", "p-channel DE-MOSFET", "n-channel E-MOSFET", "PNP transistor"]],
+      [4, "B", true, "What element of the electronic circuit is in the picture?", ["voltage source", "current source", "voltmeter", "ammeter"]],
+      [5, "D", true, "Which one is the element in the picture?", ["Electric light", "Telephone terminal panel", "Power distribution board", "Route distribution board"]],
+      [6, "A", true, "Which one is the triangle symbol of CLK in the picture? (J-K Flip-Flop diagram)", ["edge trigger", "reset", "delay input", "unidirectional communication"]],
+      [7, "D", true, "Which one is the element in the picture? (Indicating light labeled GL)", ["red indicating light", "white indicating light", "yellow indicating light", "green indicating light"]],
+      [8, "C", true, "Which symbol is panel electric meter that can use AC and DC?", ["Symbol (A)", "Symbol (B)", "Symbol (C)", "Symbol (D)"]],
+      [9, "B", true, "Use the following picture. If the inputs are \"1\", which one is the output?", ["0", "1", "not sure", "high impedance"]],
+      [10, "A", true, "Which one is the element in the picture?", ["transmission gate", "depressor", "amplifier", "Non-inverter"]],
+      [11, "A", true, "Which one is PNP transistor?", ["Transistor symbol (A)", "Transistor symbol (B)", "Transistor symbol (C)", "Transistor symbol (D)"]],
+      [12, "A", true, "The LED whose forward cut-in voltage is about 1~2V is shown in the picture (terminals A and B). How to make the LED light?", ["Positive voltage is applied to terminal A, and negative voltage is applied to terminal B", "Positive voltage is applied to terminal B, and negative voltage is applied to terminal A", "As long as the DC voltage is applied, it can light", "Enough current"]],
+      [13, "B", true, "Which one is the element in the picture? (Diode symbol with incoming light arrows, terminals A and K)", ["LED", "Photodiode", "Infrared diode", "Laser diode"]],
+      [14, "B", true, "Which transistor is in the picture?", ["Single carrier transistor", "light transistor", "power transistor", "Voltage-stabilized transistor"]],
+      [15, "D", true, "Which one is the logic gate in the picture?", ["NOR gate", "OR gate", "XOR gate", "XNOR gate"]],
+      [16, "B", true, "Which one is the logic gate in the picture?", ["Tri-state gate with high potential action", "Complementary output buffer", "NOT gate", "Tri-state gate with low potential action"]],
+      [17, "D", true, "Which one is the logic gate in the picture?", ["Tri-state gate with high potential action", "Complementary output buffer", "NOT gate", "Tri-state gate with low potential action"]],
+      [18, "C", true, "Which kind of flip-flop is in the picture? (Inputs PRN, D, CLK, CLRN, Output Q)", ["N-edge trigger D type flip-flop without preset/clear", "D-type flip-flop with preset/clear negative edge trigger", "D-type flip-flop with preset/clear positive edge trigger", "Positive edge trigger D type flip-flop without preset/clear"]],
+      [19, "A", true, "Which kinds of Resistor Packs is in the picture?", ["A type", "B type", "C type", "D type"]],
+      [20, "B", true, "Which kinds of Resistor Packs is in the picture?", ["A type", "B type", "C type", "D type"]],
+      [21, "D", true, "Which kinds of Resistor Packs is in the picture?", ["A type", "B type", "C type", "D type"]],
+      [22, "A", true, "Which kinds of elements is in the picture? (Seven-segment display internal diode schematic)", ["Common cathode seven-segment display", "Common anode seven-segment display", "Schottky diode", "zener diode"]],
+      [23, "B", true, "Which kinds of elements is in the picture? (Seven-segment display internal diode schematic)", ["Common cathode seven-segment display", "Common anode seven-segment display", "Schottky diode", "zener diode"]],
+      [24, "A", true, "Which one is the element in the picture?", ["DC voltage source", "AC voltage source", "fuse", "DIP switch"]],
+      [25, "C", true, "Which one is the element in the picture?", ["DC voltage source", "AC voltage source", "fuse", "DIP switch"]],
+      [26, "D", true, "Which one is electrolytic capacitor?", ["Capacitor symbol (A)", "Capacitor symbol (B)", "Capacitor symbol (C)", "Capacitor symbol (D)"]],
+      [27, "B", true, "Which one is circuit board? (Rectifier circuit diagram)", ["Zener rectifier", "bridge rectifier", "filtering rectifier", "half-wave rectifier"]],
+      [28, "D", true, "Which one is circuit board? (Rectifier circuit diagram)", ["Zener rectifier", "bridge rectifier", "filtering rectifier", "half-wave rectifier"]],
+      [29, "D", true, "Which one is the logic gate in the picture?", ["AND gate", "NOT gate", "OR gate", "XOR gate"]],
+      [30, "A", true, "Which one is Schmitt gate?", ["Gate symbol (A)", "Gate symbol (B)", "Gate symbol (C)", "Gate symbol (D)"]],
+      [31, "B", true, "Which result is same as the picture? (Equivalent logic gate)", ["Logic diagram (A)", "Logic diagram (B)", "Logic diagram (C)", "Logic diagram (D)"]],
+      [32, "C", true, "Which one can be replaced by the picture?", ["AND", "OR", "NOT", "XOR"]],
+      [33, "B", true, "Which one is the element in the picture?", ["Cement resistance", "Variable resistance", "Fixed tap resistance", "Thermistor"]],
+      [34, "A", true, "Which one is the element in the picture?", ["inductance", "resistance", "capacitance", "Electromagnetic coil"]],
+      [35, "D", true, "Which one is the element in the picture?", ["LED", "phototransistor", "Electrolytic capacitor", "Solar cell"]],
+      [36, "C", false, "There is a mirror on the multimeter surface in order to avoid:", ["Instrument error", "system error", "Visual error", "Residual error"]],
+      [37, "D", false, "Which following statements about Logic test stick is false?", ["Measure High potential", "Measure Low potential", "Measure Pulse", "Measure Voltage"]],
+      [38, "A", false, "What is the actual value of voltage measured by the DC voltage of the multimeter?", ["average value", "Effective value", "Peak value", "Peak-to-peak"]],
+      [39, "D", false, "Which following statements is not the selection and use principles of hand tools?", ["Choose the standard tool for your job", "Choose the right method to use the tool", "Tools should be maintained and used regularly", "Choose low price no matter the material"]],
+      [40, "B", false, "Which method by using a power supply to generate a dual power supply (±5V) and output supply system circuit is correct?", ["Both of independent power adjustment output", "Series synchronous adjustment output", "Parallel synchronous adjustment output", "Fix the 5V power supply twice"]],
+      [41, "D", false, "Which tool is the simplest for detecting digital logic circuits?", ["Oscilloscope", "logic analyzer", "multimeter", "Logic test stick"]],
+      [42, "D", false, "Which one can measure changes in logic state?", ["counter", "Signal generator", "Q meter", "Logic test stick"]],
+      [43, "D", false, "Which kind of equipment should be used for measuring whether the bus on the circuit is transmitted normally?", ["multimeter", "Signal generator", "Spectrum Analyzer", "logic analyzer"]],
+      [44, "C", false, "Which one can't be tested by digital IC tester?", ["74LS32", "7447", "NE555", "4017"]],
+      [45, "B", false, "Which instrument can observe oscillation signals?", ["Signal generator", "Oscilloscope", "Oscillator", "multimeter"]],
+      [46, "C", false, "What is the function of the signal terminal CAL 0.5V p-p on the oscilloscope panel?", ["Calibration input", "For grounding", "Calibration output", "Fine adjustment terminal"]],
+      [47, "D", false, "What should we use a screwdriver to adjust when the horizontal reference line of the oscilloscope is tilted?", ["Vertical scan time", "Horizontal scan time", "focus", "Rotation"]],
+      [48, "C", false, "Which kinds of signals is used for inputting by the SYNC terminal of Signal Generator?", ["Vertical signal", "Horizontal signal", "Synchronous trigger signal", "Color sync signal"]],
+      [49, "D", false, "Which one is a comparative instrument?", ["VTVM", "Oscilloscope", "multimeter", "Wheatstone Bridge"]],
+      [50, "A", false, "Most oscilloscopes are mostly used:", ["Electrostatic focusing", "Electromagnetic focusing", "Inductive focusing", "Convex lens focusing"]],
+      [51, "D", false, "Which waveform is the normal output from the oscilloscope's correction output?", ["Sine wave", "Triangle wave", "Pulse wave", "Square wave"]],
+      [52, "A", false, "Which mark on the micro switch indicates that it is conducting under normal conditions?", ["NC", "NO", "COM", "ON"]],
+      [53, "C", false, "A logic analyzer is a waveform measurement device similar to an oscilloscope. Which of the following statements about measurement functions is correct?", ["Same as oscilloscope measurement function", "Same digital meter measurement function", "Can only measure logic levels 0 and 1", "Only DC voltage and current can be measured"]],
+      [54, "C", false, "What does \"1N\" mean in the diode No. 1N4001?", ["Input", "Forward", "1 joint surface", "1 ampere flow resistance"]],
+      [55, "C", false, "What values of rated current and rated reverse voltage of \"4003\" in the diode No. 1N4003?", ["1A, 50V", "1A, 100V", "1A, 200V", "1A, 400V"]],
+      [56, "C", false, "Which number will be displayed if the (a, b, c, d, g) segments of the seven-segment monitor are powered?", ["5", "4", "3", "2"]],
+      [57, "C", false, "Which pins should be powered to make the seven-segment monitor display No. 2?", ["cdefg", "acdfg", "abdeg", "abcdef"]],
+      [58, "B", true, "Which pin of the digital IC is usually packaged as the power supply (Vcc) pin of the IC? (Corners labeled A, B, C, D)", ["A", "B", "C", "D"]],
+      [59, "C", false, "What are the output voltages of ICs No. 7805 and No. 7912?", ["+5V, +12V", "-5V, +12V", "+5V, -12V", "-5V, -12V"]],
+      [60, "C", false, "What percent is the error value if the color code error is silver?", ["1", "5", "10", "15"]],
+      [61, "D", false, "Which pin will connect to Vcc pin with most of 14 PIN TTL 74 series ICs in DIP package?", ["1", "7", "8", "14"]],
+      [62, "B", false, "What is the capacitance as 4 7 4K marked on the Mylar capacitor?", ["0.047 μF", "0.47 μF", "4.7 μF", "47 μF"]],
+      [63, "B", false, "What color should be used if the five color circles are precision resistors with an error of 1%?", ["black", "brown", "red", "orange"]],
+      [64, "A", false, "Which is the distance of the commonly used 74 series double row packaging (DIP)?", ["0.1 inch", "0.2 inch", "0.3 inch", "0.4 inch"]],
+      [65, "D", false, "Which is related to the light emitted by the light emitting diode?", ["The magnitude of the applied voltage", "The frequency of the applied voltage", "The magnitude of the current passed", "Manufacturing materials"]],
+      [66, "B", false, "What does \"A\" mean in the transistor No. 2SAxxx?", ["NPN transistor", "PNP transistor", "N channel JFET", "P channel depletion mode MOSFET"]],
+      [67, "A", false, "What is the maximum value of resistance as resistance color code is \"red\", \"purple\", \"orange\", \"red\"?", ["27.5K Ω", "27.0K Ω", "37.5K Ω", "18.5K Ω"]],
+      [68, "D", false, "What is the color code as the resistance value is 69.8KΩ ± 0.1%?", ["Blue white gray red brown", "Blue gray white orange red", "Green white gray orange blue", "Blue white gray red purple"]],
+      [69, "D", true, "Which type of packaging is in the picture?", ["PGA", "TQFP", "BGA", "DIP"]],
+      [70, "D", true, "Which type of packaging is in the picture?", ["TSOP", "TQFP", "TO-5", "SOT-223"]],
+      [71, "B", true, "Which type of packaging is in the picture?", ["TSOP", "TQFP", "TO-5", "SOT-223"]],
+      [72, "A", true, "Which type of packaging is in the picture?", ["TSOP", "TQFP", "TO-5", "SOT-223"]],
+      [73, "C", true, "Which type of packaging is in the picture?", ["DIP", "TO-5", "TO-8", "TO-220"]],
+      [74, "D", true, "Which type of packaging is in the picture?", ["PGA", "TQFP", "TO-8", "PLCC"]],
+      [75, "B", true, "Which type of packaging is in the picture?", ["DIP", "TO-5", "TO-8", "TO-220"]],
+      [76, "D", false, "What value (μF) of the capacitance is if the capacitance is marked as 203?", ["0.1", "1.0", "0.047", "0.02"]],
+      [77, "B", false, "Which pole of the transistor is usually used in the packaging of power transistor TO-3?", ["Base", "Collector", "Emitter", "positive electrode"]],
+      [78, "A", false, "What value of the resistance is if resistance color code is \"yellow\", \"purple\", \"gold\", \"red\"?", ["4.7Ω ± 2%", "5.7Ω ± 3%", "6.32Ω ± 2%", "6.22Ω ± 5%"]],
+      [79, "C", false, "What pole of the transistor is for the iron shell of the power transistor?", ["E", "B", "C", "Fixed use or as ground terminal"]],
+      [80, "C", false, "How to judge the polarity of transistor?", ["Memorize", "systematization", "Electric meter measurement", "Mark discrimination"]],
+      [81, "D", false, "There are many packaging methods for IC holders, such as: DIP, LCC, PLCC, PGA, ZIF... etc. After the general IC is inserted into the IC holder, it takes a lot of effort if you want to remove it. Which kind of IC holder belongs to the package without insertion force?", ["DIP", "LCC", "PLCC", "ZIF"]],
+      [82, "D", false, "Which of the following lines is the thickest when printed circuit board (PCB) is layout (LAYOUT)?", ["Address line", "Signal line", "CLOCK line", "power line"]],
+      [83, "C", false, "What is the error value as the capacitor marked 104J that capacity is 0.1 uF?", ["±1%", "±2%", "±5%", "±10%"]],
+      [84, "C", false, "What is the value of electric capacity in the No. 102 as the capacitance value of a capacitor with a small capacity is represented by letters or numbers on the capacitor?", ["0.1 uF", "100pF", "1000pF", "0.01 uF"]],
+      [85, "D", false, "Which of the following statements regarding the printed circuit board is wrong?", ["Types can be divided into single panel, double panel, multilayer board, and flexible circuit board", "The substrate is made of non-conductive material", "Referred to as PCB or PWB", "The number of layers required for the PCB is less if the function of the electronic product is more complicated, the distance of the circuit is longer, and the number of contact pins is larger"]],
+      [86, "A", false, "Which of the following regarding the characteristics of flexible printed circuit boards is wrong?", ["Heavy weight", "small volume", "adjustable", "Flexible"]],
+      [87, "A", false, "Which one is the longer end of the two-pole wire of the electrolytic capacitor?", ["positive", "negative", "meaningless", "nothing to do with the manufacturer's design"]],
+      [88, "A", false, "Which one is the longer end of the bipolar lead of the light-emitting diode?", ["positive", "negative", "meaningless", "nothing to do with the manufacturer's design"]],
+      [89, "D", false, "What does NC mean in the IC pin?", ["Ground", "Connect positive voltage", "Connect negative voltage", "Open"]],
+      [90, "A", false, "Which of the following represents a photoresistor?", ["Cds", "Diode", "LCD", "LED"]],
+      [91, "D", false, "Which of the following is not the resistor-capacitor dimensions of surface mount technology?", ["0201", "0603", "1206", "1212"]],
+      [92, "A", false, "Which of the following is not SMD tantalum capacitor dimensions?", ["TANE", "TANB", "TANC", "TANDSOT"]],
+      [93, "A", false, "Which of the following is not the characteristics of surface mount technology components?", ["Large size", "Strong earthquake resistance", "Light weight", "Good high frequency characteristics"]],
+      [94, "B", false, "What is a ribbon mark on the surface of a diode?", ["Positive", "Negative", "meaningless", "Not related to manufacturer design"]],
+      [95, "B", false, "Which of the following instruments is suitable for measuring transistor C.B.E?", ["Logic probe", "Multimeter", "Oscilloscope", "Logic analyzer"]],
+      [96, "C", false, "What color can be used to represent as the four color circles are precision resistors with an error of 10%?", ["Gold", "Brown", "Silver", "Orange"]],
+      [97, "B", false, "What color can be used for representing as the five color circles are precision resistors whose error is 0.05%?", ["Black", "Gray", "Red", "Green"]],
+      [98, "B", false, "IC 7447 is a BCD decoder which can convert its code into the signal required for seven-segment monitor. What is the number of IC 7447 data output pins?", ["8", "7", "4", "3 pin"]],
+      [99, "C", false, "What is the distance between two adjacent pins of a common DIP package IC?", ["1mil", "10mil", "100mil", "1000mil"]],
+      [100, "D", false, "Diode 1N4004 withstand voltage is:", ["50V", "100V", "200V", "400V"]],
+      [101, "B", false, "What is the value of approximate forward voltage of a silicon diode?", ["0.25", "0.7", "5.0", "2.0"]],
+      [102, "C", false, "What is the value of capacitance (pF) as capacitor is marked 202?", ["20", "200", "2000", "20000"]],
+      [103, "C", false, "Where are the common feet (Common negative or Common anode) of the seven-segment monitor?", ["Lateral left", "Outer right", "Middle foot", "Side feet on both sides"]],
+      [104, "C", false, "How many pins does a 7-segment monitor have?", ["8", "9", "10", "11"]],
+      [105, "C", false, "What number of the pin of most DIP packaged 16 PIN TTL 74 series IC connected to GND?", ["6", "7", "8", "9"]],
+      [106, "D", false, "Which of the following packaging methods is not surface mount technology?", ["TQFP", "TSOP", "SOT-223", "DIP"]],
+      [107, "B", false, "Which of the following statements with BGA is wrong?", ["Finished design diameter is 8~12mil", "The bottom of the die is arranged in a straight line with many solder balls", "Compared with the TSOP package, its volume and heat dissipation are smaller", "It is mainly used for high-density products such as chipsets, CPUs, flash memory, etc."]],
+      [108, "A", false, "The commonly used DIP package conforms to the JEDEC standard, and the distance (foot pitch) between the two pins is?", ["0.1 inch", "0.2 inch", "0.3 inch", "0.4 inch"]],
+      [109, "C", false, "Which of the following is not its characteristic as the part packaging is 0805?", ["The distance between the two solder joints is 80 mil", "50mil square solder joint", "5mil square solder joint", "it is SMT element"]],
+      [110, "C", false, "Which of the following is not the reason for the development that the parts of current electronic products are mostly SMT?", ["Reduce the size of the product", "Increase the density of the component layout", "Easy circuit board wiring", "Reduce the use of lead and tin"]],
+      [111, "B", false, "Which description about comparing with the SMT surface-mounted components and THT plug-in components is incorrect?", ["SMT is smaller than THT parts", "SMT is more expensive than THT parts", "SMT technology makes the parts on the PCB board much denser than THT", "SMT is thinner than THT parts"]],
+      [112, "C", false, "What is the resistance value with the No. 472 on the SMD resistor?", ["472 Ω", "470 Ω", "4.7 KΩ", "47 KΩ"]],
+      [113, "C", false, "Which of the following components is the most commonly produced in integrated circuits?", ["Transformer", "Inductor", "Transistor", "Capacitor"]],
+      [114, "A", false, "According to the report: TSMC and UMC have entered a mature stage in the 90-nanometer process generation. What size is 90-nanometers referred to here?", ["Gate length of transistor", "Insulation layer thickness of capacitor", "Metal wire width of circuit", "Diameter of connecting pin between metals"]],
+      [115, "B", false, "Which of the following is not SMT surface bonding technology?", ["PLCC", "DIP", "BGA", "SIP"]],
+      [116, "B", false, "Which of the following components in integrated circuit is the most difficult to manufacture?", ["Resistance", "Inductance", "Transistor", "FET"]],
+      [117, "B", false, "Which of the following is not used for fixing parts in surface mount technology (SMT)?", ["Flux", "Quick-drying adhesive", "Solder paste", "Tin oil"]],
+      [118, "D", false, "Which of the following is not the advantage of surface mount technology (SMT)?", ["Double-sided adhesion", "Higher density circuit", "Lighter product", "Better noise immunity"]],
+      [119, "D", false, "Which of the following is not the packaging method of electronic parts?", ["BGA", "PGA", "PBGA", "LPGA"]],
+      [120, "C", false, "What does the symbol \"DIP20\" mean?", ["The target address value is 20", "The part value is 20KΩ", "The part appearance is double row with 20 pins", "Part number"]],
+      [121, "D", false, "What is the length and width of the part packaged symbol \"0805\"?", ["0.8mm*0.5mm", "0.8cm*0.5cm", "0.8inch*0.5inch", "80mil*50mil"]],
+      [122, "B", false, "Which of the following machines does not belong to the SMT production line?", ["Solder paste printing machine", "Tin furnace", "Pick and place machine", "Reflow furnace"]],
+      [123, "C", false, "Which of the following materials are often used for lead frames in ICs?", ["Iron alloy", "Nickel alloy", "Copper alloy", "Silver alloy"]],
+      [124, "D", false, "What is the power of 0805 SMT resistor at 70 degrees Celsius?", ["1/20W", "1/16W", "1/10W", "1/8W"]],
+      [125, "B", false, "Which kinds of materials is used for IC packaging technology?", ["Rubber", "Ceramic", "Metal", "Glass"]],
+      [126, "C", false, "Which of the following is not a packaging specification of electronic components?", ["DIP", "TO-5", "LINE", "TO-220"]],
+      [127, "D", false, "Which pin connected to is the heat sink of MC78M05BT voltage regulator IC?", ["Input", "Output", "Not connected to any pin", "Ground"]],
+      [128, "C", false, "What is the packaging specification of 2N3055 power transistor?", ["TO-72", "TO-220", "TO-3", "TO-5"]],
+      [129, "C", false, "What is the correspondence between SMD components' outline size, packaging and power?", ["0402 is 1/8W (one-eighth watt)", "1206 stands for metric unit", "0805 stands for 2.0mm x 1.2mm", "0603 stands for solder joint size"]],
+      [130, "B", false, "Which significance about the resistance component package AXIAL0.3 is correct?", ["Rectangular patch", "Shaft-shaped", "3mm pitch", "Surface-mount component"]],
+      [131, "D", false, "What is the meaning of PLCC component packaging?", ["Flat package", "L-shaped pins are connected on four sides", "Glass epoxy fiber package", "The center distance of the pins is 1.27mm"]],
+      [132, "D", true, "Dual In-Line Packaging (DIP) IC shown in the picture. What is the length of G (pin pitch)?", ["1mm", "1.54mm", "2mm", "2.54mm"]],
+      [133, "C", true, "Which one is the element in the picture?", ["TO-92", "TO-220", "TO-3", "TO-252"]],
+      [134, "B", false, "What does \"1206\" mean as the specification of the surface mount electrical group is 1206?", ["Resistance value", "Part size", "Date of manufacture", "Company name"]],
+      [135, "B", false, "Which one is commonly used for circuit boards that require dense parts?", ["THT", "SMT", "SYM", "TQC"]],
+      [136, "D", false, "IC Packing category ①TSOP, ②PLCC, ③DIP, ④SOP, ⑤QFP, ⑥uBGA, ⑦PGA. Which are THT components that are soldered with pin through holes?", ["①②", "④⑤", "③⑥", "③⑦"]],
+      [137, "B", false, "IC Packing category ①TSOP, ②PLCC, ③DIP, ④SOP, ⑤QFP, ⑥uBGA, ⑦PGA. Which are surface-welded SMT components?", ["①②③", "①②④⑤⑥", "③⑥", "③⑦"]],
+      [138, "C", false, "What is the distance between the two rows of pins in the 14pin DIP package IC holder in general?", ["1000mil", "500mil", "300mil", "100mil"]],
+      [139, "C", false, "How much \"W\" resistance is equivalent to 0805 SMD package resistance?", ["1/2 W", "1/4 W", "1/8 W", "1/10 W"]],
+      [140, "B", false, "Which of the following electronic component packages has the highest pin density?", ["SOJ package", "BGA package", "DIP package", "PLCC package"]],
+      [141, "D", false, "How much \"W\" resistance is equivalent to 0603 SMD package resistance?", ["1/2 W", "1/4 W", "1/8 W", "1/10 W"]],
+      [142, "B", false, "One square foot area is covered on one side with a copper foil thickness of 1oz (28.35g). How many mils is an ounce equal to?", ["1.2", "1.4", "1.6", "2.0"]],
+      [143, "B", false, "Which of the following is not a common metal coating for printed circuit boards?", ["Gold", "Nickel", "Copper", "Tin"]],
+      [144, "A", false, "The core of the printed circuit board (PCB) material is the base plate, and the most common substrate is the copper foil substrate (CCL). What is the main raw material of CCL?", ["Fiberglass cloth", "Pulp", "Resin", "Aluminum plate"]],
+      [145, "C", false, "Which of the following methods is connecting several layers of internal PCB to the surface PCB in a multi-layer PCB?", ["via", "Buried vias", "Blind vias", "Through holes"]],
+      [146, "A", false, "In a double-sided PCB, when the wires on both sides need to be connected, there must be a proper circuit connection between the two sides. What is the name of this \"bridge\" between circuits?", ["via", "Buried vias", "Blind vias", "Through holes"]],
+      [147, "C", false, "Which of the following is not the advantage of single panel application?", ["Single-sided wiring", "Thinner than double-sided board and multilayer board", "Slower thermal conductivity than double-sided board and multilayer board", "Can carry parts"]],
+      [148, "D", false, "Which test will be done on the PCB board before the parts are printed by the factory to confirm that the area can be heated uniformly and the phenomenon of empty welding of parts will not occur?", ["X-Ray", "OPEN/SHORT", "ATE", "Temperature distribution test"]],
+      [149, "D", false, "Which of the following PCB substrates are flexible and deformable?", ["Bakelite", "Paper substrate", "Glass fiber epoxy substrate", "Metal substrate"]],
+      [150, "A", false, "Which of the following materials is to bond an insulating substrate and a copper foil to make a copper foil substrate?", ["Epoxy resin", "Formaldehyde resin", "Cyanoacrylate", "Polyurethane"]],
+      [151, "B", false, "Which one is not a general double-sided circuit board design?", ["Top solder mask layer", "Ground layer", "Bottom signal layer", "Top signal layer"]],
+      [152, "C", false, "Which printed circuit board is rarely designed or produced?", ["Single layer", "Double layer", "Three-layer board", "Four-layer board"]],
+      [153, "D", false, "Which printed circuit board is soft circuit board?", ["Phenolic paper laminate", "Epoxy paper laminate plate", "Polyester glass felt laminate", "Polyester thin film"]],
+      [154, "B", false, "In order to comply with the EU RoHS specifications, PCB production must prohibit which material using for the outer plating and surface treatment?", ["Tin", "Lead", "Silver", "Gold"]],
+      [155, "D", false, "In the most basic PCB, parts are concentrated on one side, and the wires are concentrated on the other side. Because the wire only appears on one side, we call the PCB as?", ["Double-Sided Boards", "Multi-Layer Boards", "via", "Single-sided"]],
+      [156, "A", false, "Which unit is commonly used for copper foil thickness?", ["oz", "mil", "mm", "g"]],
+      [157, "C", false, "In the unit of general part appearance size. The length of 1mil = ?", ["1/10 inch", "1/100 inch", "1/1000 inch", "1/10000 inch"]],
+      [158, "A", false, "Which following of PCB Multi-Layer Boards structure is incorrect?", ["Usually, the number of layers is odd and contains the two outermost layers", "Via is running through both sides of the board", "Blind hole is to connect several layers of internal PCB with surface PCB, without penetrating the whole board", "Buried holes only connect the internal PCB"]],
+      [159, "D", false, "All rigid circuit boards almost use electroplated copper foil, the general thickness is expressed by weight (1oz/ft² = 1.35mil). Which of the following is less commonly used?", ["1 oz", "1/2 oz", "1/3 oz", "1/4 oz"]],
+      [160, "B", false, "What is the main function of the etching bath?", ["Perform circuit image transmission", "Remove unnecessary copper foil", "Remove the remaining dry film on the image", "Coat the substrate with a layer of metal"]],
+      [161, "C", false, "Which is correct about the positive film and the negative film of the outer layer?", ["The positive film is mostly tin-plated anti-etching layer", "The negatives are mostly dry film anti-etching layers", "The etching solution for the positive process is FeCl3", "Negative film copper plating cost is higher"]],
+      [162, "B", false, "Used for maintaining the insulation between the circuit and each layer, usually called the substrate. In the circuit board stack design, also known as?", ["Parts layer", "Dielectric layer", "Power supply layer", "Glass fiber layer"]],
+      [163, "A", false, "At present, due to the limitation of board space and the increase of circuit density, PCB board manufacturers use the new generation process technology referred to as?", ["HDI", "HCI", "HHG", "HCC"]],
+      [164, "C", false, "Which of the following is not a non-electrical layer among the layer properties of the PCB substrate?", ["Solder Mask Layer", "Silk Layer", "Inner Layer", "Paste Layer"]],
+      [165, "A", false, "The exposure of negatives in the printed circuit board manufacturing process is?", ["Ultraviolet ray", "infrared ray", "White light", "Yellow light"]],
+      [166, "B", false, "Which of the following is not one of the etching processes of Copper Clad Laminate?", ["Attach Etching Resist", "Spray tin", "Exposure development", "Etch"]],
+      [167, "A", false, "After the circuit board is drilled, the upper and lower layers need to be plated and connected. What is the symbol of the industry?", ["PTH", "NPTH", "VIA", "PAD"]],
+      [168, "A", false, "Which of the following processes about double-sided circuit board production is correct?", ["Cutting board → drilling → copper plating → line etching → anti-welding green paint → text printing", "Cutting board → line etching → drilling → copper plating → anti-weld green paint → text printing", "Cutting board → anti-weld green paint → drilling → copper plating → line etching → text printing", "Cutting board → text printing → drilling → copper plating → line etching → anti-weld green paint"]],
+      [169, "A", false, "The solder resist process in the PCB process is to cover the solder resist paint on the surface of the PCB board, and its main purpose is to prevent solder, protect the board and insulate. What is the standard of quality requirements for solder masks?", ["IPC-SM-840C", "IPC-CC-830A", "IPC-HM-860", "IPC-TF-870"]],
+      [170, "D", false, "Which is not the reason that the printed text on the PCB side is fuzzy, incomplete, or misaligned?", ["Offset of the screen made by film, poor positioning holes", "Defective printing compared to screen", "The back of the PCB is not smooth and the board is deformed", "Wrong font"]],
+      [171, "B", false, "In the insertion end of the circuit board (known as Goldfinger) coated with a layer of high hardness, wearing resistance and high chemical nickel layer and gold layer to protect the blunt end and provide good performance is referred to as?", ["Spray tin", "gold plating", "Pre-welded", "Carbon ink"]],
+      [172, "B", false, "After the outer circuit of the PCB is completed, an insulating resin layer needs to be coated again. What are its main applications?", ["Keep the line color consistent", "Avoid oxidation and welding short circuit", "Increase tension and elasticity", "Both waterproof and fireproof"]],
+      [173, "D", false, "What is the function of the tin-lead alloy layer on the soldering end of the circuit board with hot air leveling?", ["Increase thickness and width", "Prevent short circuit of elements", "Beautiful and reinforced structure", "Provide good welding performance"]],
+      [174, "C", false, "AOI (Automated Optical Inspection) is automatic optical inspection technology. Which of the following PCB manufacturing processes is the least accurate for defect detection?", ["Missing", "Skew", "solder bridge", "tombstone"]],
+      [175, "A", false, "What name is the PCB multilayer board made of all glass fiber?", ["FR-4", "FR-1", "CEM-3", "CEM-1"]],
+      [176, "D", false, "Which method of welded parts of PCB is mainly NOT used (least used in standard PCB soldering)?", ["Tin furnace welding", "Reflow welding", "Iron welding", "High frequency welding"]],
+      [177, "D", false, "Lead 1000 volts into the adjacent circuit or board on the PCB for electrical inspection. How many seconds does it test without spark or damage?", ["5", "10", "20", "30"]],
+      [178, "D", false, "Which of the following software is not suitable for circuit drawing?", ["PADS", "OrCAD", "Protel", "AutoCAD"]],
+      [179, "A", false, "What are the file attributes drawn by the PADS Logic circuit?", ["sch", "pcb", "asc", "lib"]],
+      [180, "B", false, "What kind of engineering design software is proper to use for PADS?", ["Power analysis", "Electronic circuit", "Mechanical structure", "architectural design"]],
+      [181, "C", false, "How many centimeters is setting the Display Grid to 100 (mil) in PADS Logic?", ["2.54", "100", "0.254", "10"]],
+      [182, "D", false, "What kind of shortcut key combination can be used if you want to change the appearance of the component in PADS Logic to produce the effect of vertical mirroring?", ["Ctrl+Tab", "Ctrl+R", "Ctrl+F", "Ctrl+Shift+F"]],
+      [183, "A", false, "How to remove screen residual image in PADS Logic?", ["Refresh <End>", "Add Connection <F2>", "Option <Ctrl+Enter>", "Zoom <Ctrl+W>"]],
+      [184, "B", false, "When drawing the circuit diagram in PADS Logic, you need to shift the screen. If you hold down the Shift key and the scroll wheel in the middle of the mouse scrolls forward, which direction of the screen will shift to the middle?", ["Up", "left", "right", "down"]],
+      [185, "A", false, "In PADS Logic, set Grids to have Design value, Labels and Text value and Display Grid value; if Snap to Grid is checked, which grid value is used for Snap function?", ["Design", "Labels and Text", "Display Grid", "Design and Display Grid"]],
+      [186, "C", false, "In the frame of PADS Logic design company, use Add Field <FLD> to add special strings. Which of the following special strings is not in the list of Add Field?", ["File Name", "Company Name", "Draw Name", "Scale"]],
+      [187, "B", false, "In the context of PADS Logic, there is an Output Window below for real-time dialogue instructions, which will use different colors to explain different messages. Which of the following is correct?", ["Red means that Messages are generated", "Blue represents Link to a file", "Black means there are Warnings", "Green means Errors"]],
+      [188, "C", false, "In the context of PADS Logic, Edit/Filter in the menu bar can open the Filter window. Which of the following shortcut keys also has the same function?", ["Ctrl+F", "Ctrl+Alt+E", "Ctrl+Alt+F", "Ctrl+E"]],
+      [189, "A", false, "When drawing the circuit diagram in PADS Logic, the physical packaging DIP20 of 74LS244 is replaced with SO20WB. Which of the following steps is correct?", ["After selecting 74LS244, click the right mouse button → click Properties → select the PCB Decals button.", "After selecting 74LS244, click the right mouse button → click Properties → select the Attributes button.", "Go to File → Library, the Library Manager window appears → select the Decals button.", "Go to File → Library, the Library Manager window appears → select the Logic button."]],
+      [190, "C", false, "Which statement is wrong when performing part layout on the PCB?", ["Input and output components should be as far away as possible", "Noisy parts cannot be too close to each other", "Hot parts can be mounted arbitrarily on the printed circuit board", "High-voltage parts should be placed in maintenance and inaccessible places"]],
+      [191, "B", false, "Use a 4-layer circuit board to separate circuits of different nature on the PCB. What layer do the middle two layers usually serve as?", ["Signal layer", "Power supply layer", "Text layer", "Solder resist layer"]],
+      [192, "B", false, "The PCB design process has several steps: (1) Netlist input, (2) check, (3) Circuit diagram film output, (4) Part layout, (5) wiring. Please sort out the order correctly:", ["12345", "14523", "54213", "31452"]],
+      [193, "C", false, "How to deal with the turn of the wire when the printed circuit board is wired?", ["At an acute angle to turn", "At right angles to turn", "Turn with an arc / obtuse angle", "At 90-degree sharp corners"]],
+      [194, "D", false, "Which of the following is not the main reason for copper laying?", ["For large areas of ground or power copper, with a shielding effect", "Increase cooling function", "Signal integrity requirements, giving high-frequency digital signals a complete return path", "Increase aesthetics"]],
+      [195, "B", false, "Printed circuit board drawing software: PADS, Protel, etc. The completed circuit diagram is output as an optical film. Which data format is mostly used?", ["PCX", "Gerber", "Bitmap", "True Type"]],
+      [196, "B", false, "Which of the following software has the function of drawing circuit diagrams, but it cannot be directly transferred to PCB Layouts?", ["OrCAD", "AutoCAD", "Protel", "PADS"]],
+      [197, "D", false, "In PADS Logic, which is error about the shortcut key before the part is placed?", ["Ctrl+Tab: Replacement parts", "Ctrl+R: Rotate 90°", "Ctrl+F: Horizontal mirroring", "Ctrl+Alt+F: Vertical mirroring"]],
+      [198, "D", false, "Which of the following sub-functions cannot be applied to PADS Layout after the rules set in the Setup/Design Rules of PADS Logic?", ["Default", "Class", "Net", "Differential Pairs"]],
+      [199, "B", false, "The function of the Export button in PADS is to output objects, and in different states, the exported files and objects are different. Which name of file extension for the following output is wrong?", ["The extension file name of the parts packaging file is *.d", "The extension of the part file is *.g", "The extensions for the non-electrical patterns is *.l", "The extension name of the part pattern file is *.c"]],
+      [200, "D", false, "What effect will have if Staggered Rows is selected in the BGA/PGA page in the part packaging design wizard?", ["Hollowed out pin", "New pin bar", "Delete pin bar", "Use stepped pin layout"]],
+      [201, "D", false, "When PADS Logic draws a circuit diagram, which of the following does not have an enlargement function?", ["Page Up key", "Ctrl key + mouse wheel", "Ctrl key + W key", "Insert key"]],
+      [202, "D", false, "PADS Layout draws a double-layer circuit board. What is the function key to switch to the top layer when the bottom layer was routing?", ["F1", "F2", "F3", "F4"]],
+      [203, "A", false, "What situation that PADS Logic is able to add power or ground symbols?", ["Pull cable status", "Part placement status", "Select part status", "Select connector status"]],
+      [204, "B", false, "When drawing a circuit diagram, the parts' names are the same as pin Net's. Meaning that when the circuit board is edited, what is the part pin?", ["Same location", "Interconnected", "Same layer", "Same line width"]],
+      [205, "D", false, "When drawing the circuit diagram, the table on the bottom right of the Sheet border. Text is filled in the field name and which one is filled in the field content?", ["blank", "Text", "constant", "Data variable"]],
+      [206, "A", false, "What is the role of Design Grid during drawing circuit diagrams?", ["Easier pin connector", "Easier to select parts", "Easier to modify text content", "Easier to delete connector"]],
+      [207, "A", false, "Parts list: Q1, 2N3053, TO-39. What is TO-39?", ["PCB DECAL", "Value", "Reference", "Part Name"]],
+      [208, "A", false, "Resistance in the parts list. Which one belongs to the Reference?", ["R2", "RES-1/4W", "2K", "R1/4W"]],
+      [209, "A", false, "Which items are included in the Netlist file used for wiring?", ["Part number, part package name, network name, connection relationship", "Part number, part name, part quantity, connection relationship", "Part number, part number value, network name, connection relationship", "Part name, part package name, network name, connection relationship"]],
+      [210, "C", false, "Q1-3, J1, J2, R1, R5, R3-4. How many parts are there?", ["7", "8", "9", "10"]],
+      [211, "C", true, "In PADS Logic circuit diagram drawing software, when using polarized capacitor 100uF, which of the following schematic symbols is correct?", ["Capacitor symbol (A)", "Capacitor symbol (B)", "Capacitor symbol (C)", "Capacitor symbol (D)"]],
+      [212, "A", false, "Which file formats can't be File Exported by PADS Logic?", ["*.eco", "*.txt", "*.ole", "*.asc"]],
+      [213, "C", false, "How to operate the parts library in PADS Logic?", ["Start Tools/Library... command", "Start Setup/Library... command", "Start File/Library... command", "Start View/Library... command"]],
+      [214, "B", false, "How many types of different appearances of grounding symbols are provided by PADS Logic?", ["2 types", "3 types", "4 types", "5 types"]],
+      [215, "D", false, "How many layers can be defined in PADS Logic?", ["100 layers", "150 layers", "200 layers", "250 layers"]],
+      [216, "B", false, "Where is the BOM generated by PADS Logic stored by default?", ["The user-specified directory", "In the C:\\PADS Projects directory", "On the D drive", "None of the above"]],
+      [217, "A", true, "What is the difference between the two ground symbols (Chassis/Earth vs Signal/Analog GND) when drawing a circuit diagram?", ["First represents Analog GND, second represents System GND", "First represents System GND, second represents Analog GND", "Both represent the exact same ground", "On behalf of other GND, represent Analog GND"]],
+      [218, "A", false, "How to change the name of Sheet in PADS Logic?", ["Setup -> Sheets -> Rename", "File -> Sheets -> Rename", "Sheets -> Rename", "Tools -> Sheets -> Rename"]],
+      [219, "A", false, "How to generate a BOM after drawing the circuit diagram in PADS Logic?", ["File -> Reports -> Bill of Materials (Tick)", "File -> Export -> Bill of Materials (Tick)", "Tools -> Layout Netlist -> Bill of Materials (Tick)", "File -> Create PDF -> Bill of Materials (Tick)"]],
+      [220, "A", false, "Which of the following shortcut key combinations can change the appearance of the capacitive element in PADS Logic?", ["Ctrl+TAB", "Ctrl+S", "Shift+TAB", "Shift+S"]],
+      [221, "A", false, "After finishing the circuit diagram, what kind of extension file name should be used for passing the drawing result to PADS Layout for PCB layout design?", ["ASC", "REP", "SCH", "ECO"]],
+      [222, "C", false, "Which drawing tool is not used for connecting the characteristics of two electrical pins?", ["Electrical connection tool", "Outline label", "Line drawing tool for drawing (2D Line)", "Drawing bus tool"]],
+      [223, "D", false, "When converting the circuit diagram to PCB Layout, what kind of file is generally used for performing the conversion?", ["doc file", "htm file", "jpg file", "net file"]],
+      [224, "D", false, "What details should be paid attention to when drawing hierarchical circuit files?", ["Appearance of each module", "Circuit diagram file name of each module", "Relevant document notes of each module", "Electrical signal connection between each module"]],
+      [225, "B", false, "Which of the following should be paid attention to when drawing ADC components on a circuit diagram?", ["Arrange other components near the ADC neatly", "The analog ground symbol is different from the digital ground symbol and connected at a single point", "The power supply voltage value is the same size", "The number starts with U"]],
+      [226, "D", false, "What details should be paid attention to when drawing circuit diagrams?", ["Document notes", "Document version", "Parts placement", "Whether the electrical pins are connected correctly between the parts"]],
+      [227, "B", false, "When making the parts of the circuit diagram, which details should be explained clearly?", ["Actual appearance of electrical parts", "Actual electrical pin count of electronic parts", "Functional schematic diagram of electronic parts", "Document notes of electronic parts"]],
+      [228, "D", false, "When designing a circuit board, which factor is not the main consideration?", ["How many wiring layers", "Noise immunity", "Signal classification", "Part ID number placement"]],
+      [229, "C", false, "In PADS Logic operation, which function option should be selected for setting the name of circuit diagram?", ["File/Sheets", "Edit/Sheets", "Setup/Sheets", "View/Sheets"]],
+      [230, "D", false, "In PADS Logic operation, which function option should be selected to output PDF files?", ["Tools/Create PDF", "Edit/Create PDF", "Help/Create PDF", "File/Create PDF"]],
+      [231, "A", false, "In PADS Logic operation, which function option should be selected to output netlist files?", ["Tools/Layout Netlist", "File/Layout Netlist", "Edit/Layout Netlist", "Help/Layout Netlist"]],
+      [232, "B", false, "In PADS Logic operation, which function option should be selected to load the library?", ["File/Import", "File/Library", "File/Export", "File/Create PDF"]],
+      [233, "B", false, "In PADS Logic operation, there are four checkable functions in the Comparison tab of the Compare/ECO function of the Tools menu. Which of the following doesn't include?", ["Compare Part Attributes", "Compare Values Attributes", "Compare Net Attributes", "Compare Design Rules"]],
+      [234, "A", false, "Use a variable resistor to draw the circuit diagram, and adjust the direction to correspond to the size of the gain. Which one should be marked?", ["Clockwise, counterclockwise, and brush number", "Resistance value", "Angle and resistance value", "Temperature characteristics"]],
+      [235, "C", false, "Which one should be considered as drawing the circuit?", ["Put the picture into a single picture as much as possible", "Start with the active component, and then draw the passive component", "Place the corresponding position according to the system function block diagram", "Put the same components together"]],
+      [236, "D", false, "Where should the bypass capacitor of the digital control IC be drawn?", ["Grouped by voltage", "Grouped by capacity", "Arranged neatly below the circuit diagram", "The closer to the power and ground pins"]],
+      [237, "B", false, "How to deal with the spare pins of multiple sets of components?", ["Mark the NC symbol", "Connect the input pin to ground or a fixed voltage of the power supply", "Connect the output pin to the ground terminal in series with the resistor", "Connect all input terminals together"]],
+      [238, "C", false, "How to determine the drawing size of the circuit diagram?", ["The bigger the better", "Consider the clarity of the printout", "The maximum size of the printer or plotter", "The size of the printing paper"]],
+      [239, "A", false, "As PADS Logic draws a circuit diagram, if you want to change the appearance of the parts, what buttons can you press?", ["Ctrl+Tab", "Ctrl+R", "Ctrl+F", "Ctrl+Shift+F"]],
+      [240, "B", false, "If you want to replace the power or ground symbol, which button must you press to replace it when it has not fixed yet?", ["Ctrl+R", "Ctrl+Tab", "Ctrl+F", "Ctrl+Shift+F"]],
+      [241, "C", false, "What is the shortcut key for saving circuit files in PADS Logic?", ["Ctrl+N", "Ctrl+O", "Ctrl+S", "Ctrl+P"]],
+      [242, "B", false, "How to load parts library from PADS Logic?", ["From Tools -> Library -> Library List", "From File -> Library -> Library List", "Edit -> Library -> Library List", "No need for the operating system to automatically join"]],
+      [243, "B", true, "What icon should you select to draw a bus in PADS Logic?", ["Icon (A)", "Icon (B)", "Icon (C)", "Icon (D)"]],
+      [244, "A", false, "If you want to transfer the circuit diagram drawn in PADS Logic to PADS Layout to make a circuit board, what should you first generate?", ["Netlist file", "PDF file", "BOM file", "PCB file"]],
+      [245, "A", false, "If the circuit board size has been determined, which step must be paid attention to in the next PCB design?", ["Place the parts that need to be positioned as required", "Have the direction of polar components", "The height of the parts", "The wiring distance"]],
+      [246, "A", false, "When PADS Layout designs the double-layer board, what methods can be added to penetrate the top layer and the bottom layer?", ["Via", "Buried vias", "Blind vias", "Jump"]],
+      [247, "D", false, "SPICE netlist format can be produced by PADS Logic. Which format does it not include?", ["Intusoft ICAP/4", "Berkeley SPICE 3", "PSpice", "Orcad"]],
+      [248, "C", false, "When designing a circuit with PADS Logic, what are the requirements for circuit components with the same function?", ["It should be evenly distributed around the PCB.", "It should be according to the designer's convenience.", "It should be placed as close as possible.", "It should be placed starting from small components."]],
+      [249, "C", false, "When using PADS Logic to draw circuit diagrams, what important signal should be indicated in order to draw PCB?", ["Voltage", "Current", "Path and line width", "Safety distance"]],
+      [250, "B", false, "Which order is the basic steps for drawing circuit diagrams with PADS Logic: ①Load library ②Set drawing frame ③Extract parts and placement ④Draw wiring ⑤Generate network file?", ["①②③④⑤", "②①③④⑤", "③①②④⑤", "①③②④⑤"]],
+      [251, "C", false, "When designing a circuit with PADS Logic, what kind of components should not be placed under the jumper?", ["Fixed resistance", "Diode", "IC", "LED"]],
+      [252, "D", false, "PADS Logic Drawing set grid point, the steps are Tools / Options / ??? page frame adjustment Grids Design 50, Display Design 100:", ["Line Widths page", "Text page", "Design page", "General page"]],
+      [253, "B", false, "How to set the cursor for better display to be X-shaped for drawing conveniently?", ["Set/Design Rules...", "Tools / Options / General / Cursor frame Large cross ☑ Diagonal", "Tools / Options / Design page", "Tools / Options / General / Cursor frame Full cross"]],
+      [254, "A", false, "How to select parts, wiring, numbers, etc. comprehensively in PADS Logic?", ["Select Selection Filter Toolbar and click Anything", "Select Selection Filter Toolbar and click Duplicate", "Select Selection Filter Toolbar and click Parts", "Select Selection Filter Toolbar and click Properties"]],
+      [255, "B", false, "What kind of control-oriented way does PADS Logic draw the circuit, and use the ESC key to interrupt and stop the operation function?", ["Tool-oriented (single drawing function)", "Function-oriented (independent function)", "Object-oriented (on-demand function)", "Hierarchy-oriented (project-level function)"]],
+      [256, "D", false, "Which of the following is not the principle of general circuit drawing?", ["Positive electricity is on top", "Negative electricity is on bottom", "Input is on the left", "Output is on left"]],
+      [257, "D", false, "The first IC is often numbered on the circuit diagram as?", ["A1", "C1", "J1", "U1"]],
+      [258, "B", false, "How to make parts mirror in the Y axis direction in PCB Logic?", ["Press Ctrl + F", "Press Ctrl + Shift + F", "Press Ctrl + Y", "Press Ctrl + V"]],
+      [259, "C", false, "How to see the range of all objects in PCB Logic drawing?", ["Press Ctrl + Shift + F", "Press Home", "Press Ctrl + Alt + E", "Press Z + A"]],
+      [260, "B", false, "What should I do to change the black background in PCB Logic?", ["Press Ctrl + Alt + E key", "Press Ctrl + Alt + C key", "Press Ctrl + Shift + F key", "Press Ctrl + D key"]],
+      [261, "C", false, "As editing the PCB Logic part drawing, which of the following is false?", ["Manual drawing is for non-rectangular part drawing", "Part drawing wizard is for rectangular part drawing", "Part drawing wizard is for multi-gate part drawing", "Drawing tool is using Editing Toolbar"]],
+      [262, "A", false, "In the setting of PADS LOGIC grid points, if you type g 20, it is expressed as?", ["Design Grid is 20", "Via Grid is 20", "Display Grid is 20", "Design Grid Only is 20"]],
+      [263, "A", true, "What is the architecture of the circuit diagram in the picture? (Single sheet with off-page/output & input ports)", ["Flat Design", "Simple Hierarchy Design", "Complex Hierarchy Design", "Multi-Channel circuit diagram"]],
+      [264, "A", true, "As shown in the figure is a square IC package design, the length of one side is 1.26 inches (1260 mil). If the distance between the two rows of pins is 0.94 inches, there are 12 pins in each row, and the distance between the pins is 0.1 inches. What should be X?", ["1100 mil", "1200 mil", "1300 mil", "1400 mil"]],
+      [265, "B", false, "When designing a printed circuit board, if you want to prevent high frequency from radiating outwards, which standards of the circuit board must be designed?", ["EMA", "EMC", "EMD", "EMI"]],
+      [266, "B", false, "What is the schematic file that PADS Layout chooses to import?", ["sch", "asc", "err", "rep"]],
+      [267, "A", true, "Which drawing frame tool does PADS Layout select to use?", ["Drafting Toolbar", "Design Toolbar", "Dimensioning Toolbar", "ECO Toolbar"]],
+      [268, "D", true, "How to choose the screw hole tool for PADS Layout?", ["Drafting Toolbar", "Design Toolbar", "Dimensioning Toolbar", "ECO Toolbar"]],
+      [269, "C", false, "In the design of PADS Layout single-layer circuit board, if there is a problem of wiring crossover, how can I solve it?", ["Add Corner", "Add Via", "Add Jumper", "Add Arc"]],
+      [270, "B", false, "Which function option in PADS Layout can break up parts?", ["Cluster Placement", "Disperse Components", "Nudge Components", "Cluster Manager"]],
+      [271, "C", false, "When moving a component in PADS Layout, which command can be used for setting component?", ["M", "W", "S", "D"]],
+      [272, "D", false, "To design a four-layer circuit board, which of the following is the most appropriate stack design?", ["Power layer / Signal layer / Ground layer / Signal layer", "Power layer / Signal layer / Signal layer / Ground layer", "Signal layer / Power layer / Signal layer / Ground layer", "Signal layer / Ground layer / Power layer / Signal layer"]],
+      [273, "A", false, "When designing a circuit board in PADS Layout, if you press the Ctrl key and the scroll wheel in the middle of the mouse scrolls forward simultaneously, what will happen to the screen?", ["Zoom In", "Zoom Out", "Redraw", "Board"]],
+      [274, "C", false, "In the stacked design of PADS Layout, if the signal layer (upper) is opposite to the signal layer (lower), the wiring principle is that one signal layer is horizontally routed, and the other signal layer is vertically routed. What effect does it avoid?", ["Inductance effect", "Resistance effect", "Capacitance effect", "Electromagnetic effect"]],
+      [275, "D", false, "Before routing in PADS Layout, you must first set the routing rules. Click Setup/Design Rules... in the menu, and the Rules window will appear. Which of the following detailed settings is not in the default Default rule structure?", ["Clearance", "Routing", "High Speed", "Differential Pairs"]],
+      [276, "B", false, "When auto-wiring in PADS Layout, the wiring rule is line width 12 mils and spacing 12 mils. Which of the following is the most appropriate grid setting?", ["12 mils", "25 mils", "36 mils", "48 mils"]],
+      [277, "B", false, "If the PCB has SMT active parts, for PCB manufacturability, how many MARKs at least should have in the four corners of the part or the four corners of the printed circuit board?", ["1", "2", "4", "5"]],
+      [278, "C", false, "When parts layout, what part can't be placed next to the electrolytic capacitors?", ["Ceramic capacitors", "Low-power resistors", "High-power transistors", "Digital ICs"]],
+      [279, "D", false, "When designing the layout of a printed circuit board, what factors must be considered for the arrangement of parts?", ["Whether the size of the circuit board can be saved", "The size of the wire diameter of the voltage and ground path", "The width and aperture of the pins of each part", "All of the above should be considered"]],
+      [280, "D", false, "When the circuit diagram is in PCB Layout, which of the following types of wiring is the thickest?", ["Address line", "Signal line", "Clock line", "Power line"]],
+      [281, "D", false, "What should I consider before PCB layout?", ["The position of the external terminals of the circuit board needs to be considered", "The components are placed in the appropriate position", "The circuits of different natures need to be considered and proper separation should be considered", "All of the above should be considered"]],
+      [282, "B", false, "More complex circuits have three different ground wiring configurations, including circuits that are more prone to noise, low-order analog signal processing circuits, and high-frequency digital circuits. How to handle the grounding of these three different nature circuits?", ["Pull the wires separately and then connect them all.", "Pull the wires separately, isolate each other and then connect them in a single point.", "Pull the wires together and connect them all.", "No special treatment is required."]],
+      [283, "C", false, "What is the purpose of the despiking (decoupling) capacitor beside the digital IC characterized by small capacity and high bandwidth?", ["Generate noise interference", "Reduce the current flowing through the ground impedance", "Provide the instantaneous pulse current when the IC is switched", "Reduce the inductance of the ground loop"]],
+      [284, "A", false, "In PADS Layout, which of the following is the correct way to change units?", ["Tools / Options / Global set Design units option", "Setup / Design Rules Setting Units", "Setup / Options / Global set Design units option", "Tools / Design Rules Set Units"]],
+      [285, "D", false, "What should be paid attention to when designing XTAL signals for PCB design?", ["GND copper foil shielding of the parts and their own signals", "Forbid other signal lines to pass under the parts", "The two signal line widths and line lengths of the oscillator should be the same", "All of the above"]],
+      [286, "B", false, "Which of the following ways that PADS Layout can't add jumper during single layer wiring?", ["In the toolbar of Design Toolbar click", "Setup / Jumper", "Ctrl + Alt + J", "After the pop-up menu appears, right-click Add Jumper"]],
+      [287, "C", false, "There are 4 view modes in PADS Layout. If you want to display in negative view mode, which switch key is the correct one?", ["O Enter", "T Enter", "C Enter", "D Enter"]],
+      [288, "D", false, "What is the function of \"Auto Miter\"?", ["Automatic thread removal", "Automatic archiving", "Automatic edge drawing", "Automatic guide angle (chamfering)"]],
+      [289, "D", false, "Which statements about the following Pre-Routing Analysis function is wrong?", ["Save auto-wiring time", "Prevent unregulated situations", "Improve the way before auto-wiring", "Record all problems and solutions in the Input window"]],
+      [290, "C", false, "During interactive wiring, which combination key should be pressed to generate a spring wire?", ["Ctrl + A", "Ctrl + X", "Shift + A", "Shift + X"]],
+      [291, "A", false, "Set parameters at the PCB substrate level, which of the following options does not include?", ["Color setting", "Solid thickness", "Etch Subclass Name", "Material"]],
+      [292, "D", false, "The function of Rotate 90 is to rotate the part 90 degrees counterclockwise. Which method can rotate the part?", ["Ctrl + A", "Ctrl + E", "Ctrl + H", "Ctrl + R"]],
+      [293, "D", false, "Which of the following is not the result of too long a trace?", ["Increased impedance", "Decreased anti-noise capability", "Increased cost", "Heat dissipation is not easy"]],
+      [294, "C", false, "Why should we avoid 90-degree right angles when making high-speed circuit boards?", ["It is easy to cause signal transmission delay.", "It is easy to make circuit board manufacturing difficult.", "It is easy to produce radiation phenomenon.", "It is easy to cause the copper foil to fall off."]],
+      [295, "A", false, "During use Via thickness thinner PCB, what will the capacitance effect and inductance effect change?", ["The smaller the capacitive effect, the smaller the inductive effect", "The smaller the capacitive effect, the larger the inductive effect", "The larger the capacitive effect, the smaller the inductive effect", "The larger the capacitive effect, the inductive effect will be bigger"]],
+      [296, "B", false, "What kind of file outputted by PCB Editor is suitable for manufacturing physical circuit board?", ["CAD file", "CAM file", "CAI file", "CAS file"]],
+      [297, "A", false, "In the layout of circuit board parts, if you want to temporarily increase or decrease parts, what should you do?", ["Engineering Change Order", "Engineering Design Changes", "Engineering Change Operation", "The parts can be added or removed directly"]],
+      [298, "D", false, "What is the distance between pin 1 and pin 4 of standard DIP8?", ["2.54mm*4", "3000mil", "400mil", "300mil"]],
+      [299, "D", false, "What is the distance between pin 1 and pin 4 of standard DIP8?", ["700mil", "800mil", "8000mil", "2.54mm*3"]],
+      [300, "D", false, "Setting the size of the circuit board such as the size of the business card, what size is the board frame?", ["210mm*350mm", "2100mm*3500mm", "210mil*350mil", "2100mil*3500mil"]]
+    ];
+
+    /**
+     * ============================================================================
+     * 3. INLINE SVG DIAGRAM ILLUSTRATIONS FOR KEY IMAGE QUESTIONS
+     * Provides clean visual schematics when no custom image is attached yet.
+     * ============================================================================
+     */
+    const BUILTIN_SVGS = {
+      1: `<svg viewBox="0 0 260 110" class="w-56 h-24 mx-auto stroke-slate-800" fill="none" stroke-width="2">
+            <rect x="85" y="15" width="90" height="80" rx="8" stroke-dasharray="4 3" class="stroke-indigo-500 fill-indigo-50/40"/>
+            <line x1="20" y1="35" x2="65" y2="35"/><line x1="20" y1="75" x2="65" y2="75"/><line x1="65" y1="35" x2="65" y2="75"/>
+            <polygon points="55,50 75,50 65,65" class="fill-slate-800"/>
+            <line x1="55" y1="65" x2="75" y2="65"/>
+            <path d="M92 48 L112 48 M107 44 L112 48 L107 52" class="stroke-amber-600"/>
+            <path d="M92 62 L112 62 M107 58 L112 62 L107 66" class="stroke-amber-600"/>
+            <line x1="145" y1="35" x2="145" y2="75"/>
+            <line x1="145" y1="45" x2="175" y2="30"/><line x1="175" y1="30" x2="235" y2="30"/>
+            <line x1="145" y1="65" x2="175" y2="80"/><line x1="175" y1="80" x2="235" y2="80"/>
+            <polygon points="164,77 173,79 169,71" class="fill-slate-800"/>
+          </svg>`,
+      2: `<svg viewBox="0 0 240 120" class="w-52 h-24 mx-auto stroke-slate-800" fill="none" stroke-width="2">
+            <rect x="65" y="25" width="110" height="70" rx="4" class="fill-slate-100"/>
+            <path d="M65 50 A10 10 0 0 1 65 70" class="fill-slate-300"/>
+            <circle cx="80" cy="80" r="4" class="fill-indigo-600 stroke-none"/>
+            <text x="50" y="38" class="text-[11px] font-bold fill-slate-700 stroke-none">A</text>
+            <text x="50" y="92" class="text-[11px] font-bold fill-indigo-700 stroke-none">B</text>
+            <text x="182" y="38" class="text-[11px] font-bold fill-slate-700 stroke-none">C</text>
+            <text x="182" y="92" class="text-[11px] font-bold fill-slate-700 stroke-none">D</text>
+          </svg>`,
+      3: `<svg viewBox="0 0 200 120" class="w-44 h-24 mx-auto stroke-slate-800" fill="none" stroke-width="2">
+            <circle cx="105" cy="60" r="36" class="stroke-slate-400"/>
+            <line x1="35" y1="75" x2="85" y2="75"/><line x1="85" y1="40" x2="85" y2="80"/>
+            <line x1="93" y1="38" x2="93" y2="48"/><line x1="93" y1="55" x2="93" y2="65"/><line x1="93" y1="72" x2="93" y2="82"/>
+            <line x1="93" y1="43" x2="120" y2="43"/><line x1="120" y1="43" x2="120" y2="18"/>
+            <line x1="93" y1="60" x2="120" y2="60"/><line x1="120" y1="60" x2="120" y2="77"/>
+            <line x1="93" y1="77" x2="120" y2="77"/><line x1="120" y1="77" x2="120" y2="102"/>
+            <polygon points="96,60 104,56 104,64" class="fill-slate-800"/>
+            <text x="20" y="79" class="text-[11px] font-bold fill-slate-700 stroke-none">G</text>
+            <text x="126" y="24" class="text-[11px] font-bold fill-slate-700 stroke-none">D</text>
+            <text x="126" y="104" class="text-[11px] font-bold fill-slate-700 stroke-none">S</text>
+          </svg>`,
+      24: `<svg viewBox="0 0 200 100" class="w-44 h-20 mx-auto stroke-slate-800" fill="none" stroke-width="2.2">
+            <line x1="30" y1="50" x2="85" y2="50"/>
+            <line x1="85" y1="25" x2="85" y2="75"/>
+            <line x1="100" y1="37" x2="100" y2="63" stroke-width="3.5"/>
+            <line x1="100" y1="50" x2="170" y2="50"/>
+            <text x="68" y="32" class="text-sm font-bold fill-slate-700 stroke-none">+</text>
+            <text x="108" y="32" class="text-sm font-bold fill-slate-700 stroke-none">-</text>
+          </svg>`,
+      25: `<svg viewBox="0 0 220 90" class="w-48 h-20 mx-auto stroke-slate-800" fill="none" stroke-width="2">
+            <line x1="25" y1="45" x2="65" y2="45"/>
+            <rect x="65" y="31" width="90" height="28" rx="2" class="fill-white"/>
+            <line x1="65" y1="45" x2="155" y2="45"/>
+            <line x1="155" y1="45" x2="195" y2="45"/>
+          </svg>`,
+      264: `<svg viewBox="0 0 260 150" class="w-60 h-32 mx-auto stroke-slate-800" fill="none" stroke-width="1.6">
+            <rect x="65" y="25" width="130" height="105" class="fill-slate-100"/>
+            <line x1="55" y1="77" x2="205" y2="77" class="stroke-slate-400"/>
+            <line x1="130" y1="15" x2="130" y2="138" class="stroke-slate-400"/>
+            <circle cx="80" cy="40" r="3.5" class="fill-slate-800"/><circle cx="180" cy="40" r="3.5" class="fill-slate-800"/>
+            <circle cx="80" cy="115" r="3.5" class="fill-slate-800"/><circle cx="180" cy="115" r="3.5" class="fill-slate-800"/>
+            <line x1="80" y1="12" x2="180" y2="12" class="stroke-indigo-600"/>
+            <text x="125" y="10" class="text-[11px] font-bold fill-indigo-700 stroke-none">X</text>
+            <text x="198" y="80" class="text-[10px] fill-slate-600 stroke-none">1260 mil</text>
+          </svg>`
+    };
+
+    /**
+     * ============================================================================
+     * 4. APPLICATION STATE & STORAGE MANAGEMENT
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'pcb_exam_custom_images_v1';
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    let customImages = {}; // { "q_1": "data:image/jpeg;base64,...", "q_1_opt_0": "..." }
+    let filterMode = 'all'; // 'all' | 'text' | 'image'
+    let viewMode = 'single'; // 'single' | 'list'
+    let sessionQuestions = []; // Shuffled questions with shuffled options
+    let currentIndex = 0;
+    let userAnswers = {}; // { [questionId]: selectedShuffledIndex }
+    let pendingAttachTarget = null; // { key: string }
+
+    // Load persisted custom images from localStorage
+    function loadCustomImages() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          customImages = JSON.parse(raw) || {};
+        }
+      } catch (err) {
+        console.warn('Could not load saved images from localStorage:', err);
+        customImages = {};
+      }
+    }
+
+    // Save custom images to localStorage safely
+    function saveCustomImages() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customImages));
+        return true;
+      } catch (err) {
+        showToast('Storage full! Please export a JSON backup of your images.', 'error');
+        return false;
+      }
+    }
+
+    /**
+     * Fisher-Yates (Knuth) Unbiased Shuffle
+     */
+    function fisherYatesShuffle(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    /**
+     * Build structured question objects from RAW_QUESTIONS
+     */
+    function buildQuestionBank() {
+      return RAW_QUESTIONS.map(([id, correctLetter, hasImage, text, opts]) => {
+        const correctOrigIdx = LETTERS.indexOf(correctLetter);
+        return {
+          id,
+          hasImage,
+          text,
+          options: opts.map((optText, idx) => ({
+            origIndex: idx,
+            text: optText,
+            isCorrect: idx === correctOrigIdx
+          }))
+        };
+      });
+    }
+
+    const ALL_QUESTIONS = buildQuestionBank();
+
+    /**
+     * Start or Reshuffle a Quiz Session based on active filterMode
+     */
+    function initQuizSession(showNotification = false) {
+      let filtered = ALL_QUESTIONS;
+      if (filterMode === 'text') {
+        filtered = ALL_QUESTIONS.filter(q => !q.hasImage);
+      } else if (filterMode === 'image') {
+        filtered = ALL_QUESTIONS.filter(q => q.hasImage);
+      }
+
+      // Shuffle questions AND shuffle the 4 choices inside each question
+      const shuffledQs = fisherYatesShuffle(filtered).map(q => ({
+        ...q,
+        shuffledOptions: fisherYatesShuffle(q.options)
+      }));
+
+      sessionQuestions = shuffledQs;
+      currentIndex = 0;
+      userAnswers = {};
+
+      updateCategoryCounts();
+      updateScoreAndProgress();
+      renderQuiz();
+
+      if (showNotification) {
+        showToast(`Reshuffled ${sessionQuestions.length} questions & choices!`);
+      }
+    }
+
+    function updateCategoryCounts() {
+      const totalCount = ALL_QUESTIONS.length;
+      const textCount = ALL_QUESTIONS.filter(q => !q.hasImage).length;
+      const imgCount = ALL_QUESTIONS.filter(q => q.hasImage).length;
+      document.getElementById('count-all').textContent = `(${totalCount})`;
+      document.getElementById('count-text').textContent = `(${textCount})`;
+      document.getElementById('count-image').textContent = `(${imgCount})`;
+    }
+
+    /**
+     * ============================================================================
+     * 5. FILTER & VIEW MODE SWITCHING
+     * ============================================================================
+     */
+    function setFilterMode(mode) {
+      if (filterMode === mode) return;
+      filterMode = mode;
+
+      // Update Tab UI
+      ['all', 'text', 'image'].forEach(tab => {
+        const el = document.getElementById(`tab-${tab}`);
+        if (tab === mode) {
+          el.className = 'flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-white text-indigo-700 shadow-xs';
+        } else {
+          el.className = 'flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      initQuizSession(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      const singleBtn = document.getElementById('view-single');
+      const listBtn = document.getElementById('view-list');
+      const footer = document.getElementById('singleNavFooter');
+
+      if (mode === 'single') {
+        singleBtn.className = 'min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition';
+        listBtn.className = 'min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        footer.classList.remove('hidden');
+      } else {
+        listBtn.className = 'min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition';
+        singleBtn.className = 'min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        footer.classList.add('hidden');
+      }
+
+      renderQuiz();
+    }
+
+    function reshuffleSession() {
+      initQuizSession(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * ============================================================================
+     * 6. ANSWERING, INSTANT FEEDBACK & SCORING
+     * ============================================================================
+     */
+    function selectAnswer(questionId, shuffledOptionIndex) {
+      // Lock once answered
+      if (userAnswers[questionId] !== undefined) return;
+
+      userAnswers[questionId] = shuffledOptionIndex;
+      updateScoreAndProgress();
+      renderQuiz();
+
+      // Check if all questions in this session have been answered
+      const answeredCount = Object.keys(userAnswers).length;
+      if (answeredCount === sessionQuestions.length) {
+        setTimeout(() => {
+          const summaryEl = document.getElementById('summaryContainer');
+          if (summaryEl) {
+            summaryEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 250);
+      }
+    }
+
+    function computeStats() {
+      const total = sessionQuestions.length;
+      let answered = 0;
+      let correct = 0;
+
+      sessionQuestions.forEach(q => {
+        const chosenIdx = userAnswers[q.id];
+        if (chosenIdx !== undefined) {
+          answered++;
+          if (q.shuffledOptions[chosenIdx]?.isCorrect) {
+            correct++;
+          }
+        }
+      });
+
+      const pct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+      const totalPct = total > 0 ? Math.round((correct / total) * 100) : 0;
+      return { total, answered, correct, pct, totalPct };
+    }
+
+    function updateScoreAndProgress() {
+      const { total, answered, correct, pct } = computeStats();
+      document.getElementById('scoreText').textContent = `${correct} / ${answered}`;
+      document.getElementById('percentText').textContent = `(${pct}%)`;
+
+      const progressPct = total > 0 ? (answered / total) * 100 : 0;
+      document.getElementById('progressBar').style.width = `${progressPct}%`;
+    }
+
+    /**
+     * ============================================================================
+     * 7. RENDERING ENGINE (Cards, Choices, Feedback, Summary)
+     * ============================================================================
+     */
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      const summaryContainer = document.getElementById('summaryContainer');
+      const { total, answered, correct, totalPct } = computeStats();
+
+      // Render Summary Banner if all questions in active filter are answered
+      if (total > 0 && answered === total) {
+        const passed = totalPct >= 70;
+        summaryContainer.classList.remove('hidden');
+        summaryContainer.innerHTML = `
+          <div class="animate-card rounded-2xl bg-white border-2 ${passed ? 'border-emerald-500' : 'border-indigo-500'} p-5 sm:p-7 shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${passed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} mb-2">
+                  ${passed ? 'Exam Passed (≥70%)' : 'Exam Completed'}
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                  Final Score: ${correct} / ${total} (${totalPct}%)
+                </h2>
+                <p class="text-sm text-slate-600 mt-1">
+                  You answered ${correct} correctly and missed ${total - correct} out of ${total} questions.
+                </p>
+              </div>
+              <button
+                onclick="reshuffleSession()"
+                class="min-h-[48px] px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-98 text-white font-bold text-sm shadow-sm transition shrink-0 flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Retake & Reshuffle</span>
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        summaryContainer.classList.add('hidden');
+        summaryContainer.innerHTML = '';
+      }
+
+      if (sessionQuestions.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center bg-white rounded-2xl border border-slate-200 text-slate-500">No questions match this filter.</div>`;
+        return;
+      }
+
+      if (viewMode === 'single') {
+        const q = sessionQuestions[currentIndex];
+        container.innerHTML = renderQuestionCard(q, currentIndex, sessionQuestions.length);
+
+        // Update Sticky Footer State
+        document.getElementById('footerCounter').textContent = `${currentIndex + 1} / ${sessionQuestions.length}`;
+        const isAnswered = userAnswers[q.id] !== undefined;
+        document.getElementById('footerAnsweredStatus').textContent = isAnswered
+          ? (q.shuffledOptions[userAnswers[q.id]].isCorrect ? 'Answered: Correct' : 'Answered: Incorrect')
+          : 'Select an option below';
+
+        document.getElementById('prevBtn').disabled = currentIndex === 0;
+        const nextBtnLabel = document.getElementById('nextBtnLabel');
+        nextBtnLabel.textContent = currentIndex === sessionQuestions.length - 1 ? 'Finish' : 'Next';
+      } else {
+        // Full List View
+        container.innerHTML = sessionQuestions
+          .map((q, idx) => renderQuestionCard(q, idx, sessionQuestions.length))
+          .join('');
+      }
+    }
+
+    function renderQuestionCard(q, index, totalInSession) {
+      const chosenIdx = userAnswers[q.id];
+      const isAnswered = chosenIdx !== undefined;
+      const isUserCorrect = isAnswered && q.shuffledOptions[chosenIdx]?.isCorrect;
+      const qImgKey = `q_${q.id}`;
+      const customQImg = customImages[qImgKey];
+      const builtinSvg = BUILTIN_SVGS[q.id];
+
+      // Determine Question Image Area
+      let questionMediaHtml = '';
+      if (customQImg) {
+        questionMediaHtml = `
+          <div class="mt-3 mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center">
+            <img src="${customQImg}" alt="Question ${q.id} diagram" class="max-h-64 w-auto max-w-full rounded-lg object-contain shadow-xs" />
+            <div class="desktop-only-control items-center gap-2 mt-2.5">
+              <button onclick="triggerAttachImage('${qImgKey}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-medium text-slate-700">
+                Replace Image
+              </button>
+              <button onclick="removeAttachedImage('${qImgKey}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-xs font-medium text-rose-700">
+                Remove
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (q.hasImage) {
+        questionMediaHtml = `
+          <div class="mt-3 mb-4 p-3.5 rounded-xl bg-indigo-50/60 border border-dashed border-indigo-200 flex flex-col items-center text-center">
+            ${builtinSvg ? `<div class="mb-2">${builtinSvg}</div>` : `
+              <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-1.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+            `}
+            <p class="text-xs font-medium text-indigo-900">
+              ${builtinSvg ? 'Schematic Reference Preview (PDF Item #' + q.id + ')' : 'Diagram / Symbol Reference Required (PDF Item #' + q.id + ')'}
+            </p>
+            <button
+              onclick="triggerAttachImage('${qImgKey}')"
+              class="desktop-only-control mt-2.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs items-center gap-1.5 transition"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Attach Question Image</span>
+            </button>
+          </div>
+        `;
+      } else {
+        // Pure text question still allows desktop users to optionally attach an image if desired
+        questionMediaHtml = `
+          <div class="desktop-only-control mt-2 mb-3">
+            <button
+              onclick="triggerAttachImage('${qImgKey}')"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-medium items-center gap-1 transition"
+            >
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>+ Attach Question Image</span>
+            </button>
+          </div>
+        `;
+      }
+
+      // Instant Feedback Banner
+      let feedbackBanner = '';
+      if (isAnswered) {
+        const correctShuffledIdx = q.shuffledOptions.findIndex(o => o.isCorrect);
+        const correctDisplayLetter = LETTERS[correctShuffledIdx];
+        if (isUserCorrect) {
+          feedbackBanner = `
+            <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+              <span>Correct! Well done.</span>
+            </div>
+          `;
+        } else {
+          feedbackBanner = `
+            <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+              <span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </span>
+              <span>Incorrect. The correct answer is <strong class="underline">Option ${correctDisplayLetter}</strong>.</span>
+            </div>
+          `;
+        }
+      }
+
+      // Render Shuffled Choices A, B, C, D
+      const optionsHtml = q.shuffledOptions.map((opt, sIdx) => {
+        const displayLetter = LETTERS[sIdx];
+        const optImgKey = `q_${q.id}_opt_${opt.origIndex}`;
+        const customOptImg = customImages[optImgKey];
+
+        let cardStyle = 'bg-white border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 text-slate-800';
+        let badgeStyle = 'bg-slate-100 text-slate-700 border-slate-200';
+        let statusIcon = '';
+
+        if (isAnswered) {
+          if (opt.isCorrect) {
+            cardStyle = 'bg-emerald-50/90 border-emerald-500 ring-1 ring-emerald-500 text-emerald-950';
+            badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+            statusIcon = `
+              <span class="ml-auto shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                Correct
+              </span>
+            `;
+          } else if (sIdx === chosenIdx) {
+            cardStyle = 'bg-rose-50/90 border-rose-500 ring-1 ring-rose-500 text-rose-950';
+            badgeStyle = 'bg-rose-600 text-white border-rose-600';
+            statusIcon = `
+              <span class="ml-auto shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                Your Choice
+              </span>
+            `;
+          } else {
+            cardStyle = 'bg-slate-50/60 border-slate-200 opacity-65 text-slate-600';
+          }
+        }
+
+        return `
+          <div class="relative group">
+            <button
+              type="button"
+              ${isAnswered ? 'disabled' : ''}
+              onclick="selectAnswer(${q.id}, ${sIdx})"
+              class="w-full min-h-[54px] text-left p-3.5 sm:p-4 rounded-xl border-2 transition-all flex items-start gap-3 ${cardStyle} ${isAnswered ? 'cursor-default' : 'cursor-pointer active:scale-[0.995]'}"
+            >
+              <span class="w-7 h-7 rounded-lg border font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeStyle}">
+                ${displayLetter}
+              </span>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm sm:text-[15px] font-medium leading-snug break-words">
+                  ${escapeHtml(opt.text)}
+                </div>
+                ${customOptImg ? `
+                  <div class="mt-2.5">
+                    <img src="${customOptImg}" alt="Option ${displayLetter} diagram" class="max-h-36 w-auto max-w-full rounded-lg border border-slate-200 bg-white p-1 object-contain" />
+                  </div>
+                ` : ''}
+              </div>
+              ${statusIcon}
+            </button>
+
+            <!-- Desktop-Only Choice Image Attachment Controls -->
+            <div class="desktop-only-control items-center gap-1.5 mt-1 ml-10">
+              <button
+                type="button"
+                onclick="triggerAttachImage('${optImgKey}')"
+                class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700 text-[11px] font-medium transition"
+              >
+                ${customOptImg ? 'Change Choice Image' : '+ Image'}
+              </button>
+              ${customOptImg ? `
+                <button
+                  type="button"
+                  onclick="removeAttachedImage('${optImgKey}')"
+                  class="px-2 py-0.5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-medium transition"
+                >
+                  Remove
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <article class="animate-card bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-6">
+          <!-- Card Top Metadata -->
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold">
+                #${index + 1} <span class="text-slate-400 font-normal">of ${totalInSession}</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono text-[11px] font-medium">
+                PDF Q${q.id}
+              </span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${q.hasImage ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-slate-100 text-slate-600'}">
+              ${q.hasImage ? 'Diagram / Image Item' : 'Text Item'}
+            </span>
+          </div>
+
+          <!-- Question Prompt -->
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+            ${escapeHtml(q.text)}
+          </h2>
+
+          <!-- Question Image / Placeholder -->
+          ${questionMediaHtml}
+
+          <!-- Instant Correct / Incorrect Feedback Banner -->
+          ${feedbackBanner}
+
+          <!-- Shuffled Options List -->
+          <div class="space-y-2.5 mt-3">
+            ${optionsHtml}
+          </div>
+        </article>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 8. SINGLE-VIEW NAVIGATION & QUESTION MAP MODAL
+     * ============================================================================
+     */
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIndex < sessionQuestions.length - 1) {
+        currentIndex++;
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        const summaryEl = document.getElementById('summaryContainer');
+        if (summaryEl && !summaryEl.classList.contains('hidden')) {
+          summaryEl.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          const unansweredIdx = sessionQuestions.findIndex(q => userAnswers[q.id] === undefined);
+          if (unansweredIdx !== -1) {
+            showToast(`Jumping to unanswered question #${unansweredIdx + 1}`);
+            currentIndex = unansweredIdx;
+            renderQuiz();
+          }
+        }
+      }
+    }
+
+    function openNavigator() {
+      const modal = document.getElementById('navigatorModal');
+      const grid = document.getElementById('navigatorGrid');
+      grid.innerHTML = sessionQuestions.map((q, idx) => {
+        const chosen = userAnswers[q.id];
+        let btnClass = 'bg-slate-100 text-slate-700 hover:bg-slate-200';
+        if (chosen !== undefined) {
+          btnClass = q.shuffledOptions[chosen].isCorrect
+            ? 'bg-emerald-500 text-white font-bold'
+            : 'bg-rose-500 text-white font-bold';
+        }
+        if (viewMode === 'single' && idx === currentIndex) {
+          btnClass += ' ring-2 ring-offset-1 ring-indigo-600';
+        }
+        return `
+          <button
+            onclick="jumpToQuestion(${idx})"
+            class="min-h-[40px] rounded-xl text-xs font-mono font-semibold transition ${btnClass}"
+          >
+            ${idx + 1}
+          </button>
+        `;
+      }).join('');
+      modal.classList.remove('hidden');
+    }
+
+    function closeNavigator() {
+      document.getElementById('navigatorModal').classList.add('hidden');
+    }
+
+    function jumpToQuestion(idx) {
+      currentIndex = idx;
+      if (viewMode !== 'single') {
+        setViewMode('single');
+      } else {
+        renderQuiz();
+      }
+      closeNavigator();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * ============================================================================
+     * 9. DESKTOP-ONLY IMAGE UPLOAD, COMPRESSION & JSON BACKUP/RESTORE
+     * ============================================================================
+     */
+    const desktopInput = document.getElementById('desktopImageInput');
+
+    function triggerAttachImage(storageKey) {
+      if (detectMobileDevice()) return;
+      pendingAttachTarget = storageKey;
+      desktopInput.value = '';
+      desktopInput.click();
+    }
+
+    desktopInput.addEventListener('change', (event) => {
+      const file = event.target.files?.[0];
+      if (!file || !pendingAttachTarget) return;
+
+      compressImageFile(file, 720, 0.82)
+        .then(dataUrl => {
+          customImages[pendingAttachTarget] = dataUrl;
+          if (saveCustomImages()) {
+            showToast('Image attached and saved locally!');
+          }
+          renderQuiz();
+        })
+        .catch(() => {
+          showToast('Failed to process image file.', 'error');
+        });
+    });
+
+    function removeAttachedImage(storageKey) {
+      if (detectMobileDevice()) return;
+      delete customImages[storageKey];
+      saveCustomImages();
+      showToast('Attached image removed.');
+      renderQuiz();
+    }
+
+    // Resize & compress images on HTML5 Canvas so all 300 items fit in localStorage
+    function compressImageFile(file, maxDimension = 720, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDimension || height > maxDimension) {
+              if (width > height) {
+                height = Math.round((height * maxDimension) / width);
+                width = maxDimension;
+              } else {
+                width = Math.round((width * maxDimension) / height);
+                height = maxDimension;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function exportImageBackup() {
+      const count = Object.keys(customImages).length;
+      if (count === 0) {
+        showToast('No custom images attached yet to export.');
+        return;
+      }
+      const blob = new Blob([JSON.stringify(customImages, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pcb-exam-images-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${count} attached image(s)!`);
+    }
+
+    function importImageBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (typeof parsed !== 'object' || parsed === null) throw new Error('Invalid JSON');
+          customImages = { ...customImages, ...parsed };
+          saveCustomImages();
+          renderQuiz();
+          showToast(`Restored ${Object.keys(parsed).length} image(s)!`);
+        } catch (err) {
+          showToast('Invalid image backup JSON file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /**
+     * ============================================================================
+     * 10. HELPERS & INITIALIZATION
+     * ============================================================================
+     */
+    let toastTimer = null;
+    function showToast(message, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+      msgEl.className = `px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2 ${
+        type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'
+      }`;
+      banner.classList.remove('opacity-0', 'translate-y-[-6px]');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', 'translate-y-[-6px]');
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Initialize on load: always reshuffles questions and choices fresh every open
+    window.addEventListener('DOMContentLoaded', () => {
+      detectMobileDevice();
+      loadCustomImages();
+      initQuizSession(false);
+    });
+  </script>
+</body>
+</html>
