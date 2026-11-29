@@ -928,38 +928,18 @@ const RAW_QUESTIONS = [
 
     /**
      * ============================================================================
-     * 5. REPOSITORY IMAGE LOADER (Handles all filename & extension variants)
+     * 5. REPOSITORY IMAGE LOADER (Strict 1-to-1 Slot Matching, No Cross-Collisions)
      * ============================================================================
      */
     function buildCandidateImageUrls(slotKey) {
-      const stems = new Set([slotKey]);
-
-      // For option slots like "q_267_opt_0", also support 1-based and lettered filenames:
-      // q_267_opt_1, q_267_opt_a, q_267_opt_A, q_267_a, q_267_A, q_267a, q_267A
-      const optMatch = slotKey.match(/^q_(\d+)_opt_([0-3])$/);
-      if (optMatch) {
-        const qNum = optMatch[1];
-        const idx = Number(optMatch[2]);
-        const letterLower = ["a", "b", "c", "d"][idx];
-        const letterUpper = ["A", "B", "C", "D"][idx];
-        stems.add(`q_${qNum}_opt_${idx + 1}`);
-        stems.add(`q_${qNum}_opt_${letterLower}`);
-        stems.add(`q_${qNum}_opt_${letterUpper}`);
-        stems.add(`q_${qNum}_${letterLower}`);
-        stems.add(`q_${qNum}_${letterUpper}`);
-        stems.add(`q_${qNum}${letterLower}`);
-        stems.add(`q_${qNum}${letterUpper}`);
-      }
-
+      // Strictly match the exact slotKey (e.g. "q_267" or "q_267_opt_0", "q_267_opt_1", etc.)
+      // across supported extensions without falling back to any other option's slot
+      const stems = [slotKey, `${slotKey} `];
       const urls = [];
       for (const stem of stems) {
         for (const ext of REPO_IMAGE_EXTENSIONS) {
           urls.push(`${IMAGE_FOLDER_PATH}/${stem}.${ext}`);
         }
-      }
-      // Also check root folder fallback in case images were uploaded at root
-      for (const ext of ["jpg", "png", "jpeg", "JPG", "PNG"]) {
-        urls.push(`./${slotKey}.${ext}`);
       }
       return urls;
     }
