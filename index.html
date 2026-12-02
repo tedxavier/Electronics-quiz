@@ -124,7 +124,7 @@
   <!-- Sticky Top App Header -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs safe-header">
     <div class="max-w-5xl mx-auto pb-3">
-      <!-- Top Row: Title + Live Score + Quick Actions -->
+      <!-- Top Row: Title + Real-Time Score + Quick Actions -->
       <div class="flex items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -137,17 +137,21 @@
               PCB Design Certification Exam
             </h1>
             <p class="text-[11px] sm:text-xs text-slate-500 truncate">
-              International Competency Practice Bank • Auto-Shuffled
+              International Competency Practice Bank • Double-Click to Answer
             </p>
           </div>
         </div>
 
-        <!-- Score Pill & Quick Action Buttons -->
+        <!-- Real-Time Score Pill & Quick Action Buttons -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div id="liveScorePill" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="scoreText">0 / 0</span>
-            <span id="percentText" class="hidden sm:inline text-slate-400 font-normal">(0%)</span>
+          <div
+            id="liveScorePill"
+            class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 transition-colors"
+          >
+            <span id="scoreDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="scoreLabel" class="hidden md:inline text-[11px] uppercase tracking-wider text-slate-500 font-bold">Score:</span>
+            <span id="scoreText" class="font-mono">0 / 0</span>
+            <span id="percentText" class="font-mono text-indigo-700 font-bold">(0%)</span>
           </div>
 
           <button
@@ -183,21 +187,29 @@
             onclick="setFilterMode('all')"
             class="flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-white text-indigo-700 shadow-xs"
           >
-            All Questions <span id="count-all" class="ml-1 opacity-75">(300)</span>
+            All <span id="count-all" class="ml-1 opacity-75">(300)</span>
           </button>
           <button
             id="tab-text"
             onclick="setFilterMode('text')"
             class="flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900"
           >
-            Text-Based Only <span id="count-text" class="ml-1 opacity-75">(0)</span>
+            Text Only <span id="count-text" class="ml-1 opacity-75">(0)</span>
           </button>
           <button
             id="tab-image"
             onclick="setFilterMode('image')"
             class="flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900"
           >
-            With Images Only <span id="count-image" class="ml-1 opacity-75">(0)</span>
+            Images <span id="count-image" class="ml-1 opacity-75">(0)</span>
+          </button>
+          <button
+            id="tab-mistakes"
+            onclick="setFilterMode('mistakes')"
+            class="flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-rose-700 hover:bg-rose-50/80 flex items-center justify-center gap-1"
+          >
+            <span>Mistakes</span>
+            <span id="count-mistakes" class="px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-700 font-mono text-[11px]">0</span>
           </button>
         </div>
 
@@ -270,6 +282,9 @@
 
   <!-- Main Content Area -->
   <main class="flex-1 max-w-4xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-28 sm:pb-12">
+    <!-- Mistakes Review Header Banner -->
+    <div id="mistakesBanner" class="hidden mb-5"></div>
+
     <!-- Completion Summary Banner / Screen -->
     <div id="summaryContainer" class="hidden mb-6"></div>
 
@@ -293,7 +308,7 @@
 
       <div class="text-center">
         <div id="footerCounter" class="text-xs sm:text-sm font-bold text-slate-800">1 / 300</div>
-        <div id="footerAnsweredStatus" class="text-[11px] text-slate-500">Tap an answer to check</div>
+        <div id="footerAnsweredStatus" class="text-[11px] text-slate-500">Double-click an answer to check</div>
       </div>
 
       <button
@@ -316,7 +331,7 @@
       <div class="p-4 border-b border-slate-200 flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold text-slate-900">Question Navigator</h2>
-          <p class="text-xs text-slate-500">Jump to any question in the current shuffled session</p>
+          <p class="text-xs text-slate-500">Jump to any question in the current view</p>
         </div>
         <button onclick="closeNavigator()" class="min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -364,7 +379,7 @@
      * Format: [id, correctLetter, hasImage, questionText, [optA, optB, optC, optD]]
      * ============================================================================
      */
-const RAW_QUESTIONS = [
+    const RAW_QUESTIONS = [
       [1, "C", true, "What element is this in the picture?", ["LED", "phototransistor", "optical coupler", "Laser diode"]],
       [2, "B", true, "Where is the position of the first pin on the IC in the picture?", ["A", "B", "C", "D"]],
       [3, "C", true, "What element is this in the picture?", ["n-channel JFET", "p-channel DE-MOSFET", "n-channel E-MOSFET", "PNP transistor"]],
@@ -667,7 +682,6 @@ const RAW_QUESTIONS = [
       [300, "D", false, "Setting the size of the circuit board such as the size of the business card, what size is the board frame?", ["210mm*350mm", "2100mm*3500mm", "210mil*350mil", "2100mil*3500mil"]]
     ];
 
-
     /**
      * ============================================================================
      * 3. BUILT-IN INLINE SVG DIAGRAMS (For key schematic symbols)
@@ -744,24 +758,30 @@ const RAW_QUESTIONS = [
 
     /**
      * ============================================================================
-     * 4. STATE MANAGEMENT, REPO IMAGES FOLDER & DESKTOP CLIPBOARD PASTE
+     * 4. STATE MANAGEMENT, MISTAKES REVIEW BANK, REPO IMAGES & PASTE
      * ============================================================================
      */
     const LETTERS = ["A", "B", "C", "D"];
     const STORAGE_KEY = "pcb_exam_custom_images_v1";
+    const MISTAKES_STORAGE_KEY = "pcb_exam_missed_questions_v1";
     const IMAGE_FOLDER_PATH = "./images";
     const REPO_IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "PNG", "JPG", "JPEG"];
 
     let customImages = {};
+    let missedQuestionIds = []; // Ordered list of question IDs answered incorrectly in main tabs
     let sessionQuestions = [];
-    let filterMode = "all"; // 'all' | 'text' | 'image'
+    let filterMode = "all"; // 'all' | 'text' | 'image' | 'mistakes'
     let viewMode = "single"; // 'single' | 'list'
     let currentIndex = 0;
-    let userAnswers = {}; // { [questionId]: selectedOriginalIndex }
+    let userAnswers = {}; // Main tabs: { [questionId]: selectedOriginalIndex }
+    let mistakeReviewAnswers = {}; // Mistakes tab independent retry state: { [questionId]: selectedOriginalIndex }
     let toastTimer = null;
-    let armedPasteKey = null; // e.g. 'q_1' or 'q_8_opt_0'
+    let armedPasteKey = null;
 
-    // Load saved pasted images from localStorage or window.name fallback
+    function getActiveAnswerMap() {
+      return filterMode === "mistakes" ? mistakeReviewAnswers : userAnswers;
+    }
+
     function loadCustomImages() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -769,9 +789,7 @@ const RAW_QUESTIONS = [
           customImages = JSON.parse(raw) || {};
           return;
         }
-      } catch (e) {
-        // Ignore storage error
-      }
+      } catch (e) {}
       try {
         if (window.name && window.name.startsWith("PCB_IMG:")) {
           customImages = JSON.parse(window.name.slice(8)) || {};
@@ -791,6 +809,46 @@ const RAW_QUESTIONS = [
           showToast("Storage full — use 'Backup Images' to save your pasted diagrams.", "amber");
         }
       }
+    }
+
+    function loadMissedQuestions() {
+      try {
+        const raw = localStorage.getItem(MISTAKES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            missedQuestionIds = parsed.map((n) => Number(n));
+            return;
+          }
+        }
+      } catch (e) {}
+      missedQuestionIds = [];
+    }
+
+    function saveMissedQuestions() {
+      try {
+        localStorage.setItem(MISTAKES_STORAGE_KEY, JSON.stringify(missedQuestionIds));
+      } catch (e) {}
+    }
+
+    function recordIncorrectQuestion(questionId) {
+      const idNum = Number(questionId);
+      if (!missedQuestionIds.includes(idNum)) {
+        missedQuestionIds.push(idNum);
+        saveMissedQuestions();
+      }
+      // Ensure the item is reset/cleared in the Mistakes tab so the user can try again
+      delete mistakeReviewAnswers[idNum];
+    }
+
+    function clearMissedQuestions() {
+      missedQuestionIds = [];
+      mistakeReviewAnswers = {};
+      saveMissedQuestions();
+      currentIndex = 0;
+      updateHeaderCounts();
+      renderQuiz();
+      showToast("Cleared collected mistakes list.", "slate");
     }
 
     function showToast(msg, tone = "slate") {
@@ -818,7 +876,6 @@ const RAW_QUESTIONS = [
       }, 2800);
     }
 
-    // Fisher-Yates unbiased shuffle
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -834,7 +891,6 @@ const RAW_QUESTIONS = [
       );
     }
 
-    // Build randomized session with shuffled questions AND shuffled options
     function buildShuffledSession(preserveCurrentId = null) {
       const structured = RAW_QUESTIONS.map(([id, correctLetter, hasImg, text, opts]) => {
         const correctOrigIdx = LETTERS.indexOf(correctLetter);
@@ -861,6 +917,7 @@ const RAW_QUESTIONS = [
 
       sessionQuestions = shuffleArray(structured);
       userAnswers = {};
+      mistakeReviewAnswers = {};
       armedPasteKey = null;
 
       if (preserveCurrentId !== null) {
@@ -895,6 +952,10 @@ const RAW_QUESTIONS = [
       if (filterMode === "image") {
         return sessionQuestions.filter((q) => q.hasImage);
       }
+      if (filterMode === "mistakes") {
+        const missedSet = new Set(missedQuestionIds);
+        return sessionQuestions.filter((q) => missedSet.has(q.id));
+      }
       return sessionQuestions;
     }
 
@@ -902,12 +963,44 @@ const RAW_QUESTIONS = [
       const total = sessionQuestions.length;
       const imgCount = sessionQuestions.filter((q) => q.hasImage).length;
       const textCount = total - imgCount;
+      const mistakesCount = missedQuestionIds.length;
 
       document.getElementById("count-all").textContent = `(${total})`;
       document.getElementById("count-text").textContent = `(${textCount})`;
       document.getElementById("count-image").textContent = `(${imgCount})`;
+      document.getElementById("count-mistakes").textContent = String(mistakesCount);
+
+      const pillEl = document.getElementById("liveScorePill");
+      const dotEl = document.getElementById("scoreDot");
+      const labelEl = document.getElementById("scoreLabel");
+      const scoreTextEl = document.getElementById("scoreText");
+      const percentTextEl = document.getElementById("percentText");
+      const progressBarEl = document.getElementById("progressBar");
 
       const filtered = getFilteredQuestions();
+
+      // Do NOT show or track a score under the Mistakes tab (review only)
+      if (filterMode === "mistakes") {
+        pillEl.className =
+          "flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm font-semibold text-rose-800 transition-colors";
+        dotEl.className = "w-2 h-2 rounded-full bg-rose-500";
+        labelEl.className = "hidden";
+        scoreTextEl.textContent = "Review Mode";
+        percentTextEl.textContent = "";
+
+        const reviewedCount = filtered.filter((q) => mistakeReviewAnswers[q.id] !== undefined).length;
+        const reviewPct = filtered.length > 0 ? Math.round((reviewedCount / filtered.length) * 100) : 0;
+        progressBarEl.className = "h-full bg-rose-500 transition-all duration-300 rounded-full";
+        progressBarEl.style.width = `${reviewPct}%`;
+        return;
+      }
+
+      // Real-time score calculation across the active practice bank
+      pillEl.className =
+        "flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 transition-colors";
+      dotEl.className = "w-2 h-2 rounded-full bg-emerald-500";
+      labelEl.className = "hidden md:inline text-[11px] uppercase tracking-wider text-slate-500 font-bold";
+
       const answeredInFilter = filtered.filter((q) => userAnswers[q.id] !== undefined);
       const correctInFilter = answeredInFilter.filter((q) => {
         const chosenOrig = userAnswers[q.id];
@@ -919,21 +1012,26 @@ const RAW_QUESTIONS = [
       const answered = answeredInFilter.length;
       const pct = answered > 0 ? Math.round((score / answered) * 100) : 0;
 
-      document.getElementById("scoreText").textContent = `${score} / ${answered}`;
-      document.getElementById("percentText").textContent = `(${pct}%)`;
+      scoreTextEl.textContent = `${score} / ${answered}`;
+      percentTextEl.textContent = `(${pct}%)`;
+      percentTextEl.className =
+        answered === 0
+          ? "font-mono text-slate-400 font-semibold"
+          : pct >= 70
+          ? "font-mono text-emerald-600 font-bold"
+          : "font-mono text-indigo-700 font-bold";
 
       const progressPct = filtered.length > 0 ? Math.round((answered / filtered.length) * 100) : 0;
-      document.getElementById("progressBar").style.width = `${progressPct}%`;
+      progressBarEl.className = "h-full bg-indigo-600 transition-all duration-300 rounded-full";
+      progressBarEl.style.width = `${progressPct}%`;
     }
 
     /**
      * ============================================================================
-     * 5. REPOSITORY IMAGE LOADER (Strict 1-to-1 Slot Matching, No Cross-Collisions)
+     * 5. REPOSITORY IMAGE LOADER
      * ============================================================================
      */
     function buildCandidateImageUrls(slotKey) {
-      // Strictly match the exact slotKey (e.g. "q_267" or "q_267_opt_0", "q_267_opt_1", etc.)
-      // across supported extensions without falling back to any other option's slot
       const stems = [slotKey, `${slotKey} `];
       const urls = [];
       for (const stem of stems) {
@@ -965,7 +1063,6 @@ const RAW_QUESTIONS = [
         wrapper.classList.remove("hidden");
       }
 
-      // Hide fallback inline SVG if real prompt image loaded from ./images/
       const promptContainer = imgEl.closest("[data-prompt-diagram-area]");
       if (promptContainer) {
         const svgFallback = promptContainer.querySelector("[data-builtin-svg]");
@@ -974,7 +1071,6 @@ const RAW_QUESTIONS = [
         }
       }
 
-      // Hide choice label text on image-choice options once the choice image loads
       const choiceBtn = imgEl.closest("[data-choice-btn]");
       if (choiceBtn) {
         const textSpan = choiceBtn.querySelector("[data-choice-text]");
@@ -1059,7 +1155,6 @@ const RAW_QUESTIONS = [
       reader.readAsDataURL(file);
     }
 
-    // Global Desktop Clipboard Paste Listener
     document.addEventListener("paste", function (e) {
       if (detectMobileDevice()) return;
       const items = e.clipboardData && e.clipboardData.items;
@@ -1155,29 +1250,77 @@ const RAW_QUESTIONS = [
 
     /**
      * ============================================================================
-     * 7. RENDERING ENGINE (Mobile-First Responsive Cards)
+     * 7. RENDERING ENGINE
      * ============================================================================
      */
     function renderQuiz() {
       const container = document.getElementById("quizContainer");
       const summaryEl = document.getElementById("summaryContainer");
+      const mistakesBannerEl = document.getElementById("mistakesBanner");
       const footerEl = document.getElementById("singleNavFooter");
       const filtered = getFilteredQuestions();
+      const activeAnswers = getActiveAnswerMap();
 
       updateHeaderCounts();
+
+      // Render Mistakes Tab header banner when active (no score shown)
+      if (filterMode === "mistakes") {
+        mistakesBannerEl.classList.remove("hidden");
+        mistakesBannerEl.innerHTML = `
+          <div class="bg-rose-50/90 border border-rose-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-card">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white font-mono text-xs font-bold">MISTAKES REVIEW</span>
+                <span class="text-xs font-semibold text-rose-900">${filtered.length} collected item(s)</span>
+              </div>
+              <p class="text-xs text-rose-800/85 mt-1">
+                Answers are reset here so you can try again. Double-click an option to check your review answer (unscored).
+              </p>
+            </div>
+            ${
+              filtered.length > 0
+                ? `<button
+                     type="button"
+                     onclick="clearMissedQuestions()"
+                     class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition shrink-0"
+                   >
+                     Clear Mistakes
+                   </button>`
+                : ""
+            }
+          </div>
+        `;
+      } else {
+        mistakesBannerEl.classList.add("hidden");
+        mistakesBannerEl.innerHTML = "";
+      }
 
       if (filtered.length === 0) {
         summaryEl.classList.add("hidden");
         footerEl.classList.add("hidden");
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-xs">
-            <p class="text-base font-semibold text-slate-800 mb-1">No questions in this filter</p>
-            <p class="text-sm text-slate-500 mb-4">Try switching back to All Questions.</p>
-            <button onclick="setFilterMode('all')" class="min-h-[44px] px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">
-              Show All 300 Questions
-            </button>
-          </div>
-        `;
+
+        if (filterMode === "mistakes") {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-xs animate-card">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3 font-bold text-lg">✓</div>
+              <p class="text-base font-bold text-slate-800 mb-1">No mistaken questions collected yet</p>
+              <p class="text-sm text-slate-500 mb-4">Any question you answer incorrectly will immediately appear in this tab with cleared choices so you can retry.</p>
+              <button onclick="setFilterMode('all')" class="min-h-[44px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                Back to All Questions
+              </button>
+            </div>
+          `;
+        } else {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-xs">
+              <p class="text-base font-semibold text-slate-800 mb-1">No questions in this filter</p>
+              <p class="text-sm text-slate-500 mb-4">Try switching back to All Questions.</p>
+              <button onclick="setFilterMode('all')" class="min-h-[44px] px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">
+                Show All 300 Questions
+              </button>
+            </div>
+          `;
+        }
         return;
       }
 
@@ -1186,11 +1329,10 @@ const RAW_QUESTIONS = [
       }
       if (currentIndex < 0) currentIndex = 0;
 
-      // Check completion summary banner if all filtered questions are answered
-      const answeredCount = filtered.filter((q) => userAnswers[q.id] !== undefined).length;
-      if (answeredCount === filtered.length && filtered.length > 0) {
+      const answeredCount = filtered.filter((q) => activeAnswers[q.id] !== undefined).length;
+      if (answeredCount === filtered.length && filtered.length > 0 && filterMode !== "mistakes") {
         const correctCount = filtered.filter((q) => {
-          const chosen = userAnswers[q.id];
+          const chosen = activeAnswers[q.id];
           const found = q.shuffledChoices.find((c) => c.origIndex === chosen);
           return found && found.isCorrect;
         }).length;
@@ -1207,7 +1349,7 @@ const RAW_QUESTIONS = [
                   Final Score: ${correctCount} / ${filtered.length} (${pct}%)
                 </h2>
                 <p class="text-xs sm:text-sm text-indigo-100 mt-1">
-                  ${pct >= 70 ? "Great job! You met the 70% international certification passing benchmark." : "Keep practicing! Aim for 70% or higher for certification readiness."}
+                  ${pct >= 70 ? "Great job! You met the 70% international certification passing benchmark." : "Keep practicing! Check the Mistakes tab to review missed items."}
                 </p>
               </div>
               <button
@@ -1237,8 +1379,11 @@ const RAW_QUESTIONS = [
     }
 
     function renderQuestionCard(q, displayIdx, totalInFilter) {
-      const selectedOrigIdx = userAnswers[q.id];
+      const activeAnswers = getActiveAnswerMap();
+      const selectedOrigIdx = activeAnswers[q.id];
       const isAnswered = selectedOrigIdx !== undefined;
+      const isMistakesTab = filterMode === "mistakes";
+      const isCollectedMistake = missedQuestionIds.includes(Number(q.id));
       const promptImgKey = `q_${q.id}`;
       const customPromptImg = customImages[promptImgKey];
       const builtinSvg = BUILTIN_DIAGRAMS[q.id] || null;
@@ -1284,7 +1429,6 @@ const RAW_QUESTIONS = [
         `;
       }
 
-      // Desktop-only Paste / Remove controls for the question prompt
       const desktopPromptPasteControls = `
         <div class="desktop-only-control items-center gap-1.5 ml-auto">
           <button
@@ -1315,7 +1459,7 @@ const RAW_QUESTIONS = [
         </div>
       `;
 
-      // Render 4 shuffled choices (A, B, C, D)
+      // Double-click to grade answer (no confirmation prompt required)
       const choicesHtml = q.shuffledChoices
         .map((opt, sIdx) => {
           const displayLetter = LETTERS[sIdx];
@@ -1329,22 +1473,22 @@ const RAW_QUESTIONS = [
           const optCandidatesAttr = JSON.stringify(optCandidates).replace(/"/g, "&quot;");
 
           let btnStyle =
-            "bg-white hover:bg-slate-50 border-slate-200 text-slate-800 active:scale-[0.995]";
+            "bg-white hover:bg-slate-50 border-slate-200 text-slate-800 active:scale-[0.995] select-none";
           let badgeStyle = "bg-slate-100 text-slate-700 border-slate-200";
           let statusIcon = "";
 
           if (isAnswered) {
             const isThisSelected = opt.origIndex === selectedOrigIdx;
             if (opt.isCorrect) {
-              btnStyle = "bg-emerald-50/90 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500";
+              btnStyle = "bg-emerald-50/90 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500 select-none";
               badgeStyle = "bg-emerald-600 text-white border-emerald-600";
               statusIcon = `<svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
             } else if (isThisSelected) {
-              btnStyle = "bg-rose-50/90 border-rose-500 text-rose-950 ring-1 ring-rose-500";
+              btnStyle = "bg-rose-50/90 border-rose-500 text-rose-950 ring-1 ring-rose-500 select-none";
               badgeStyle = "bg-rose-600 text-white border-rose-600";
               statusIcon = `<svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
             } else {
-              btnStyle = "bg-slate-50/60 border-slate-200/80 text-slate-400 opacity-75";
+              btnStyle = "bg-slate-50/60 border-slate-200/80 text-slate-400 opacity-75 select-none";
               badgeStyle = "bg-slate-100 text-slate-400 border-slate-200";
             }
           }
@@ -1359,7 +1503,8 @@ const RAW_QUESTIONS = [
                 type="button"
                 data-choice-btn
                 data-hide-text-on-image="${isImageChoiceItem ? "true" : "false"}"
-                onclick="selectAnswer(${q.id}, ${opt.origIndex})"
+                ondblclick="selectAnswer(${q.id}, ${opt.origIndex})"
+                title="Double-click to select ${displayLetter}"
                 class="flex-1 min-h-[54px] text-left p-3 sm:p-3.5 rounded-xl border transition-all duration-150 flex items-center gap-3 ${btnStyle}"
               >
                 <span class="w-8 h-8 rounded-lg border font-mono text-xs sm:text-sm font-bold flex items-center justify-center shrink-0 transition-colors ${badgeStyle}">
@@ -1422,7 +1567,6 @@ const RAW_QUESTIONS = [
         })
         .join("");
 
-      // Feedback explanation strip once answered
       let feedbackStrip = "";
       if (isAnswered) {
         const chosenObj = q.shuffledChoices.find((c) => c.origIndex === selectedOrigIdx);
@@ -1439,9 +1583,16 @@ const RAW_QUESTIONS = [
           `;
         } else {
           feedbackStrip = `
-            <div class="mt-4 px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm flex flex-wrap items-center gap-1.5">
-              <span class="font-bold">Incorrect.</span>
-              <span>Correct answer is <span class="font-mono font-bold px-1.5 py-0.5 rounded-xs bg-emerald-600 text-white">${correctDisplayLetter}</span>: <span class="font-semibold">${correctObj ? correctObj.text : ""}</span></span>
+            <div class="mt-4 px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold">Incorrect.</span>
+                <span>Correct answer is <span class="font-mono font-bold px-1.5 py-0.5 rounded-xs bg-emerald-600 text-white">${correctDisplayLetter}</span>: <span class="font-semibold">${correctObj ? correctObj.text : ""}</span></span>
+              </div>
+              ${
+                isMistakesTab
+                  ? ""
+                  : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700">Saved to Mistakes tab</span>`
+              }
             </div>
           `;
         }
@@ -1464,6 +1615,11 @@ const RAW_QUESTIONS = [
                 ? `<span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200/80 text-[11px] font-semibold">Diagram / Visual</span>`
                 : `<span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-medium">Text</span>`
             }
+            ${
+              isCollectedMistake && !isMistakesTab
+                ? `<span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200/80 text-[11px] font-semibold">In Mistakes</span>`
+                : ""
+            }
             ${desktopPromptPasteControls}
           </div>
 
@@ -1475,7 +1631,7 @@ const RAW_QUESTIONS = [
           <!-- Optional Diagram / Image -->
           ${imageBlockHtml}
 
-          <!-- Shuffled Multiple Choice Options -->
+          <!-- Shuffled Multiple Choice Options (Double-Click to Select) -->
           <div class="mt-4 space-y-2.5">
             ${choicesHtml}
           </div>
@@ -1491,22 +1647,27 @@ const RAW_QUESTIONS = [
       const nextBtnLabel = document.getElementById("nextBtnLabel");
       const counterEl = document.getElementById("footerCounter");
       const statusEl = document.getElementById("footerAnsweredStatus");
+      const activeAnswers = getActiveAnswerMap();
 
       prevBtn.disabled = idx <= 0;
       nextBtnLabel.textContent = idx >= total - 1 ? "Finish" : "Next";
       counterEl.textContent = `${idx + 1} / ${total}`;
 
-      const isAnswered = userAnswers[q.id] !== undefined;
+      const isAnswered = activeAnswers[q.id] !== undefined;
       if (isAnswered) {
-        const chosen = userAnswers[q.id];
+        const chosen = activeAnswers[q.id];
         const obj = q.shuffledChoices.find((c) => c.origIndex === chosen);
-        statusEl.textContent = obj && obj.isCorrect ? "✓ Answered Correctly" : "✕ Answered Incorrectly";
+        if (filterMode === "mistakes") {
+          statusEl.textContent = obj && obj.isCorrect ? "✓ Reviewed Correctly" : "✕ Reviewed Incorrectly";
+        } else {
+          statusEl.textContent = obj && obj.isCorrect ? "✓ Answered Correctly" : "✕ Added to Mistakes";
+        }
         statusEl.className =
           obj && obj.isCorrect
             ? "text-[11px] font-semibold text-emerald-600"
             : "text-[11px] font-semibold text-rose-600";
       } else {
-        statusEl.textContent = "Tap an answer to check";
+        statusEl.textContent = "Double-click an answer to check";
         statusEl.className = "text-[11px] text-slate-500";
       }
     }
@@ -1517,8 +1678,23 @@ const RAW_QUESTIONS = [
      * ============================================================================
      */
     function selectAnswer(questionId, origOptionIndex) {
-      if (userAnswers[questionId] !== undefined) return; // Lock answer once graded
+      // If inside Mistakes tab: record only in mistakeReviewAnswers, do NOT re-collect or score
+      if (filterMode === "mistakes") {
+        if (mistakeReviewAnswers[questionId] !== undefined) return;
+        mistakeReviewAnswers[questionId] = origOptionIndex;
+        renderQuiz();
+        return;
+      }
+
+      if (userAnswers[questionId] !== undefined) return;
       userAnswers[questionId] = origOptionIndex;
+
+      const q = sessionQuestions.find((item) => item.id === questionId);
+      const chosenObj = q && q.shuffledChoices.find((c) => c.origIndex === origOptionIndex);
+      if (chosenObj && !chosenObj.isCorrect) {
+        recordIncorrectQuestion(questionId);
+      }
+
       renderQuiz();
     }
 
@@ -1552,15 +1728,24 @@ const RAW_QUESTIONS = [
       armedPasteKey = null;
       updatePasteHintBanner();
 
-      ["all", "text", "image"].forEach((m) => {
+      // Reset/clear answers under Mistakes tab whenever entering it so user can try again cleanly
+      if (mode === "mistakes") {
+        mistakeReviewAnswers = {};
+      }
+
+      ["all", "text", "image", "mistakes"].forEach((m) => {
         const btn = document.getElementById(`tab-${m}`);
         if (!btn) return;
         if (m === mode) {
           btn.className =
-            "flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-white text-indigo-700 shadow-xs";
+            m === "mistakes"
+              ? "flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-white text-rose-700 shadow-xs flex items-center justify-center gap-1"
+              : "flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-white text-indigo-700 shadow-xs";
         } else {
           btn.className =
-            "flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900";
+            m === "mistakes"
+              ? "flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-rose-700 hover:bg-rose-50/80 flex items-center justify-center gap-1"
+              : "flex-1 sm:flex-initial min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900";
         }
       });
 
@@ -1591,7 +1776,7 @@ const RAW_QUESTIONS = [
     function reshuffleSession() {
       buildShuffledSession();
       updatePasteHintBanner();
-      showToast("All 300 questions & choices reshuffled!", "indigo");
+      showToast("Questions & choices reshuffled! Your Mistakes tab is preserved.", "indigo");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1599,10 +1784,11 @@ const RAW_QUESTIONS = [
       const modal = document.getElementById("navigatorModal");
       const grid = document.getElementById("navigatorGrid");
       const filtered = getFilteredQuestions();
+      const activeAnswers = getActiveAnswerMap();
 
       grid.innerHTML = filtered
         .map((q, idx) => {
-          const ans = userAnswers[q.id];
+          const ans = activeAnswers[q.id];
           let cls = "bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200";
           if (ans !== undefined) {
             const obj = q.shuffledChoices.find((c) => c.origIndex === ans);
@@ -1642,7 +1828,7 @@ const RAW_QUESTIONS = [
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // Keyboard shortcuts on desktop (Left/Right arrows, 1-4 or A-D to answer when not pasting)
+    // Keyboard shortcuts on desktop (Left/Right arrows)
     document.addEventListener("keydown", function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
@@ -1662,21 +1848,12 @@ const RAW_QUESTIONS = [
         nextQuestion();
       } else if (e.key === "ArrowLeft") {
         prevQuestion();
-      } else {
-        const keyUpper = e.key.toUpperCase();
-        const mapIdx = { "1": 0, "2": 1, "3": 2, "4": 3, A: 0, B: 1, C: 2, D: 3 }[keyUpper];
-        if (mapIdx !== undefined) {
-          const filtered = getFilteredQuestions();
-          const q = filtered[currentIndex];
-          if (q && q.shuffledChoices[mapIdx] && userAnswers[q.id] === undefined) {
-            selectAnswer(q.id, q.shuffledChoices[mapIdx].origIndex);
-          }
-        }
       }
     });
 
     // Initialize App
     loadCustomImages();
+    loadMissedQuestions();
     buildShuffledSession();
   </script>
 </body>
